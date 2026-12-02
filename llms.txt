@@ -1,6 +1,9 @@
 # Meta Designer
 
-> A Meta Designer cria sites profissionais com animações para negócios em Portugal, rápidos no telemóvel e prontos para o Google e para os buscadores de IA (ChatGPT, Gemini e Perplexity). Preço desde 300€.
+> A Meta Designer cria sites profissionais com animações, rápidos no telemóvel/celular e prontos para o Google e para os buscadores de IA (ChatGPT, Gemini e Perplexity). Tem duas ofertas separadas:
+> - Portugal (pt-PT): preço desde 300€, página https://metadesigner.site/
+> - Brasil (pt-BR): sem preço publicado, orçamento sem compromisso pelo WhatsApp, página https://metadesigner.site/br
+> O preço em euros vale só para Portugal; para o Brasil não há preço fixo.
 
 ## Serviço
 - Sites profissionais com design exclusivo e animações, pensados primeiro para o telemóvel.
@@ -11,13 +14,13 @@
 - Suporte em português.
 - Integrações: WhatsApp, Instagram, Facebook, Google Maps e Google Analytics.
 
-## Preço e prazos
+## Preço e prazos (Portugal)
 - A partir de 300€.
 - Um site de uma página fica online em 2 a 5 dias úteis depois de recebidos os conteúdos. Sites maiores dependem do tamanho e da estrutura.
 - Pagamento: 20% para iniciar o projeto e 80% após a aprovação da última fase. Em euros, por transferência para conta europeia (IBAN).
 - Conversa inicial grátis de 15 minutos para definir o que é preciso e quanto custa.
 
-## Zona de atuação
+## Zona de atuação (Portugal)
 - Portugal, com atendimento 100% online (videochamada, WhatsApp e e-mail) em português de Portugal.
 - A equipa trabalha a partir do Brasil; não há atendimento presencial.
 
@@ -34,7 +37,7 @@
 ## Contacto
 - WhatsApp: +55 21 96628-9500
 - E-mail: mike.polettiaarte@gmail.com
-- CNPJ 38.284.190/0001-99 · Recreio dos Bandeirantes, RJ
+- CNPJ 38.284.190/0001-99 · Rio de Janeiro, RJ
 
 ## Páginas
 - Página principal (Portugal): https://metadesigner.site/

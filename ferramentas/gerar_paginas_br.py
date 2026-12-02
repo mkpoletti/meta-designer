@@ -57,6 +57,24 @@ BR = dict(pt.PT,
 )
 
 
+# Entidade da empresa no Brasil (sem morada de rua e sem preço: negócio de área de atendimento)
+EMPRESA_ID = DOMINIO + "/br#empresa"
+EMPRESA = {
+    "@type": "ProfessionalService", "@id": EMPRESA_ID, "name": "Meta Designer",
+    "url": DOMINIO + "/br", "logo": DOMINIO + "/assets/logo.svg", "image": DOMINIO + "/assets/br/og-br.jpg",
+    "description": "Estúdio de criação de sites profissionais no Rio de Janeiro, com atendimento 100% online para empresas de todo o Brasil.",
+    "telephone": "+55 21 96628-9500", "email": "mike.polettiaarte@gmail.com", "taxID": "38.284.190/0001-99",
+    "address": {"@type": "PostalAddress", "addressLocality": "Rio de Janeiro", "addressRegion": "RJ", "addressCountry": "BR"},
+    "areaServed": [{"@type": "Country", "name": "Brasil"}] + [
+        {"@type": "City", "name": c, "containedInPlace": {"@type": "State", "name": "Rio de Janeiro"}}
+        for c in ("Rio de Janeiro", "Niterói", "São Gonçalo", "Duque de Caxias", "Nova Iguaçu", "Maricá")],
+    "knowsAbout": ["Criação de sites", "Landing page", "Site institucional", "SEO", "GEO (otimização para buscadores de IA)", "Google Meu Negócio"],
+    "contactPoint": {"@type": "ContactPoint", "contactType": "customer service", "telephone": "+55 21 96628-9500",
+                     "url": "https://wa.me/5521966289500", "areaServed": "BR", "availableLanguage": ["pt-BR"]},
+    "sameAs": ["https://www.instagram.com/metadesigner_1/", "https://www.behance.net/mikepoletti"],
+}
+
+
 def chamada(titulo, texto):
     return f'''<section class="chamada">
   <h2>{titulo}</h2>
@@ -76,8 +94,9 @@ def pagina(p):
     texto_faq = [(q, html.unescape(re.sub("<[^>]+>", "", a))) for q, a in p.get("faq", [])]
     grafo = [
         {"@type": "WebPage", "@id": url + "#pagina", "url": url, "name": p["titulo"], "description": p["descricao"],
-         "inLanguage": "pt-BR", "isPartOf": {"@id": DOMINIO + "/#website"}, "about": {"@id": DOMINIO + "/#organizacao"},
+         "inLanguage": "pt-BR", "isPartOf": {"@id": DOMINIO + "/#website"}, "about": {"@id": EMPRESA_ID},
          "dateModified": HOJE, "breadcrumb": {"@id": url + "#migalhas"}},
+        EMPRESA,
         {"@type": "BreadcrumbList", "@id": url + "#migalhas", "itemListElement": [
             {"@type": "ListItem", "position": 1, "name": "Início", "item": DOMINIO + "/br"},
             {"@type": "ListItem", "position": 2, "name": p["migalha"], "item": url}]},
@@ -87,7 +106,7 @@ def pagina(p):
             {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in texto_faq]})
     if p["tipo"] == "servico":
         grafo.append({"@type": "Service", "@id": url + "#servico", "name": p["servico"], "serviceType": "Criação de sites",
-                      "url": url, "provider": {"@id": DOMINIO + "/#organizacao"},
+                      "url": url, "provider": {"@id": EMPRESA_ID},
                       "areaServed": p.get("area", {"@type": "Country", "name": "Brasil"})})
     ld = json.dumps({"@context": "https://schema.org", "@graph": grafo}, ensure_ascii=False)
     if p["tipo"] == "legal":
@@ -103,25 +122,28 @@ FAQ_BASE = [
 ]
 
 
-def cidade(caminho, nome, prep, uf, intro, contexto, bairros, proj, sigla, extra, faq_extra, titulo=None, tipo_area="City"):
+def cidade(caminho, nome, prep, uf, intro, contexto, bairros, proj, sigla, extra, faq_extra, titulo=None, tipo_area="City",
+           descricao=None, unico=""):
     return dict(
         caminho=caminho, tipo="servico", migalha=f"Criação de sites {prep} {nome}",
         servico=f"Criação de sites {prep} {nome}",
         area={"@type": tipo_area, "name": nome, "containedInPlace": {"@type": "State", "name": uf}},
         titulo=titulo or f"Criação de Sites {prep} {nome} ({sigla}) | Meta Designer",
-        descricao=f"Criação de sites profissionais para empresas {prep} {nome}: design exclusivo com animações, rápido no celular e pronto para o Google e o ChatGPT. Orçamento pelo WhatsApp.",
+        descricao=descricao or f"Criação de sites {prep} {nome} para empresas: design exclusivo, rápido no celular e pronto para o Google e o ChatGPT. Orçamento grátis no WhatsApp.",
         etiqueta=f"Web design · {nome}", h1=f"Criação de sites <em>{prep} {nome}</em>",
         resumo=intro,
         corpo=sec(f"Um site feito para <em>competir {prep} {nome}</em>", contexto
                   + f"<h3>Busca local {prep} {nome}</h3><p>Integramos o site ao seu Perfil da Empresa no Google e escrevemos os textos citando a sua região de atendimento (por exemplo {bairros}), para o Google entender onde você está e a quem atende.</p>")
+              + unico
               + sec(f"Para quem criamos sites <em>{prep} {nome}</em>", extra)
               + sec("Como <em>funciona</em>", "<p>Tudo online, por WhatsApp e videochamada. Você não precisa se deslocar e aprova cada etapa no seu tempo.</p>" + PROCESSO)
               + sec("O que vem <em>incluído</em>", INCLUIDO)
               + sec("Projetos <em>do portfólio</em>", "<p>Alguns trabalhos recentes. Os projetos conceito estão identificados.</p>" + projetos(proj)),
         faq=[
             (f"Quanto custa um site {prep} {nome}?", "Depende do número de páginas e das funcionalidades. Numa conversa grátis pelo WhatsApp entendemos o que a sua empresa precisa e passamos o valor exato, sem compromisso."),
+        ] + ([] if unico else [
             (f"O site vai aparecer no Google {prep} {nome}?", "O site sai pronto para competir: estrutura, velocidade, textos e dados estruturados otimizados, além da integração com o Google Maps. Ninguém pode garantir a primeira posição, mas o seu site entra na disputa com a base certa."),
-        ] + list(faq_extra) + FAQ_BASE,
+        ]) + list(faq_extra) + (FAQ_BASE[1:] if unico else FAQ_BASE),
         chamada_titulo=f"Sua empresa {prep} {nome}, <em>em destaque</em>.",
         chamada_texto="Conversa grátis pelo WhatsApp: dizemos o que você precisa, quanto custa e quando fica pronto.",
     )
@@ -154,12 +176,24 @@ P_BR = [
            "A Meta Designer é um estúdio do Rio de Janeiro que cria sites profissionais para empresas cariocas e de todo o estado: design exclusivo com animações, rápido no celular e pronto para o Google e para o ChatGPT. Orçamento sem compromisso pelo WhatsApp.",
            "<p>No Rio, boa parte dos clientes chega pelo celular, entre uma praia e o trabalho, procurando alguém perto e de confiança. Um site lento ou confuso perde esse cliente para o concorrente da rua de baixo.</p>"
            "<p>Somos do Rio e conhecemos a forma como o carioca pesquisa: por bairro, por indicação e cada vez mais perguntando para a inteligência artificial. O site é pensado para responder a essas três frentes.</p>",
-           "Barra da Tijuca, Recreio, Copacabana, Botafogo, Tijuca, Niterói ou a Baixada", ["nacar", "terraco", "amplify", "conecta"],
+           "Copacabana, Botafogo, Centro, Tijuca, Méier, Barra da Tijuca ou Campo Grande", ["amplify", "conecta", "terraco", "oralplus"],
            "RJ",
            "<p>No Rio atendemos empresas da capital, da Baixada, de Niterói e da Região Serrana. Temos páginas próprias para a <a href=\"/br/criacao-de-sites-barra-da-tijuca\">Barra da Tijuca e o Recreio</a> e para <a href=\"/br/criacao-de-sites-niteroi\">Niterói</a>.</p>" + SETORES
            + formato("No Rio, muita empresa pequena começa só com o Instagram e sente falta do site quando o cliente procura no Google e não encontra. Um site de uma página já resolve esse primeiro passo. Clínicas, escritórios e empresas com várias unidades ou serviços costumam precisar de um site institucional, com uma página para cada serviço."),
            [("A Meta Designer fica no Rio de Janeiro?", "Sim. É um estúdio do Rio de Janeiro, com CNPJ carioca. O atendimento é online, por WhatsApp e videochamada, para a capital e para todo o estado."),
-            ("Vocês atendem a Zona Oeste, a Zona Sul e a Baixada?", "Sim. Atendemos empresas de qualquer bairro do Rio e também de Niterói, São Gonçalo, Duque de Caxias, Nova Iguaçu, Maricá e Petrópolis.")]),
+            ("Vocês atendem a Zona Norte, a Zona Sul, o Centro e a Baixada?", "Sim. Atendemos empresas de qualquer bairro do Rio e também da Baixada Fluminense (Duque de Caxias, Nova Iguaçu, São João de Meriti), de Niterói, de São Gonçalo e da Região Serrana."),
+            ("Minha empresa tem mais de uma unidade no Rio. Preciso de um site para cada?", "Não. O mais indicado é um único site com uma página para cada unidade, cada uma com o seu endereço, horário, mapa e WhatsApp, ligada ao Perfil da Empresa no Google daquela unidade. Assim cada bairro tem a sua página para aparecer nas buscas locais.")],
+           descricao="Criação de sites no Rio de Janeiro para empresas: design exclusivo, rápido no celular e pronto para o Google e o ChatGPT. Orçamento grátis no WhatsApp.",
+           unico=sec("Cada região do Rio <em>pesquisa de um jeito</em>",
+                     "<p>O Rio é uma cidade de bairros. Quem procura um serviço quase sempre digita o nome do bairro junto, ou procura “perto de mim” no celular. Por isso o site precisa dizer com clareza onde você atende, e não só “Rio de Janeiro”.</p>"
+                     "<ul class=\"lista-check\">"
+                     "<li><strong>Zona Sul</strong> (Copacabana, Ipanema, Leblon, Botafogo, Flamengo): consultórios, clínicas, restaurantes e serviços de bairro, com muita busca feita na rua, pelo celular. O site precisa abrir rápido e mostrar o endereço e o WhatsApp logo no início.</li>"
+                     "<li><strong>Centro</strong>: escritórios de advocacia, contabilidade e empresas que atendem outras empresas. Aqui pesa a credibilidade: quem são os profissionais, quais serviços, como é o primeiro contato.</li>"
+                     "<li><strong>Zona Norte</strong> (Tijuca, Vila Isabel, Méier, Madureira): comércio e serviços com clientela fiel do bairro. Horário, ponto de referência e avaliações do Google fazem diferença.</li>"
+                     "<li><strong>Zona Oeste</strong> (Barra, Jacarepaguá, Campo Grande): bairros grandes e espalhados, em que o cliente procura o que está mais perto. Para a Barra e arredores temos uma <a href=\"/br/criacao-de-sites-barra-da-tijuca\">página própria</a>.</li>"
+                     "</ul>"
+                     "<h3>O que costuma fazer diferença para empresas cariocas</h3>"
+                     "<p>Endereço com ponto de referência (perto de qual estação de metrô, praça ou shopping), horário atualizado, botão de WhatsApp com a mensagem já escrita e o site ligado ao Perfil da Empresa no Google, com as mesmas informações nos dois lugares.</p>")),
     cidade("/br/criacao-de-sites-belo-horizonte", "Belo Horizonte", "em", "Minas Gerais",
            "A Meta Designer cria sites profissionais para empresas de Belo Horizonte e da região metropolitana: design exclusivo com animações, rápido no celular e preparado para aparecer no Google e no ChatGPT. Atendimento online e orçamento pelo WhatsApp.",
            "<p>Belo Horizonte tem um mercado de serviços forte e exigente, em especial saúde, advocacia, gastronomia e construção. O cliente mineiro pesquisa, compara e só depois entra em contato: o site precisa explicar bem e transmitir segurança.</p>"
@@ -174,28 +208,52 @@ P_BR = [
            "A Meta Designer cria sites profissionais para empresas da Barra da Tijuca, do Recreio dos Bandeirantes e de Jacarepaguá: design exclusivo com animações, rápido no celular e pronto para o Google e para o ChatGPT. Estúdio do Rio de Janeiro, com orçamento sem compromisso pelo WhatsApp.",
            "<p>A Barra concentra clínicas, consultórios, escritórios e lojas em centros empresariais e shoppings ao longo da Avenida das Américas. Quem mora na região resolve quase tudo por perto e procura no celular: “dentista na Barra”, “advogado no Recreio”, “clínica de estética perto de mim”.</p>"
            "<p>Para aparecer nessas buscas, o site precisa dizer com clareza o que você faz e onde atende, abrir rápido e levar ao WhatsApp em um toque. É isso que entregamos.</p>",
-           "Jardim Oceânico, Península, Barra Olímpica, Recreio, Vargem Grande ou Jacarepaguá", ["nacar", "dentix", "legatus", "serena"],
+           "Jardim Oceânico, Península, Barra Olímpica, Recreio, Vargem Grande ou Jacarepaguá", ["dentix", "legatus", "serena", "terraco"],
            "RJ",
            "<p>Na Barra da Tijuca e no Recreio atendemos principalmente profissionais liberais e empresas de serviço. Para o restante da cidade, veja a página de <a href=\"/br/criacao-de-sites-rio-de-janeiro\">criação de sites no Rio de Janeiro</a>.</p>" + SETORES
            + formato("Consultórios e profissionais que atendem em um único endereço na Barra costumam resolver com um site de uma página. Clínicas com várias especialidades e empresas com unidades na Barra e no Recreio ganham com uma página por serviço ou por unidade, cada uma com o seu endereço e o seu mapa."),
-           [("Vocês atendem o Recreio dos Bandeirantes e Jacarepaguá?", "Sim. Atendemos a Barra da Tijuca, o Recreio, Vargem Grande, Vargem Pequena, Jacarepaguá e toda a Zona Oeste do Rio, sempre online."),
-            ("Dá para fazer uma reunião por vídeo antes de fechar?", "Sim. A primeira conversa é grátis e pode ser por WhatsApp ou por videochamada, no horário que for melhor para você.")],
-           titulo="Criação de Sites na Barra da Tijuca e Recreio (RJ) | Meta Designer", tipo_area="Place"),
+           [("Vocês atendem o Recreio, as Vargens e Jacarepaguá?", "Sim. Atendemos a Barra da Tijuca, o Recreio, Vargem Grande, Vargem Pequena, Jacarepaguá e toda a Zona Oeste do Rio, sempre online."),
+            ("Atendo em um centro empresarial na Barra. O que o site precisa mostrar?", "O nome do edifício ou do centro médico, o bloco e a sala, como chegar e onde estacionar, o horário e o mapa. Essas informações precisam ser iguais no site e no Perfil da Empresa no Google, para o cliente não se perder e para o Google confiar no endereço."),
+            ("Atendo na Barra e no Recreio. Preciso de duas páginas?", "Se são dois endereços, sim: uma página para cada unidade, com o seu mapa e o seu horário, dentro do mesmo site. Se é um endereço só e você atende clientes dos dois bairros, uma página bem escrita, que cite os dois, costuma bastar.")],
+           titulo="Criação de Sites na Barra da Tijuca (RJ) | Meta Designer", tipo_area="Place",
+           descricao="Criação de sites na Barra da Tijuca, no Recreio e em Jacarepaguá: design exclusivo, rápido no celular e pronto para o Google. Orçamento no WhatsApp.",
+           unico=sec("Barra, Recreio e Jacarepaguá: <em>o que muda no site</em>",
+                     "<p>A região é grande e o cliente raramente atravessa a Barra inteira por um serviço que encontra mais perto. Por isso o site precisa deixar claro em qual ponto você está e quais bairros atende.</p>"
+                     "<ul class=\"lista-check\">"
+                     "<li><strong>Jardim Oceânico e Península</strong>: consultórios, clínicas e serviços para quem mora ali perto. Destaque o endereço e o acesso, inclusive pelo metrô.</li>"
+                     "<li><strong>Avenida das Américas e Barra Olímpica</strong>: centros empresariais, centros médicos e shoppings. O site precisa indicar o edifício, o bloco e a sala, e como chegar.</li>"
+                     "<li><strong>Recreio e Vargens</strong>: serviços de bairro, academias, escolas e prestadores que atendem em casa ou no condomínio. Aqui funciona bem listar as regiões atendidas e deixar o WhatsApp em destaque.</li>"
+                     "<li><strong>Jacarepaguá</strong> (Freguesia, Taquara, Pechincha): comércio e clínicas de bairro, com cliente que pesquisa pelo nome do sub-bairro.</li>"
+                     "</ul>"
+                     "<h3>Imobiliárias e corretores da região</h3>"
+                     "<p>Para quem trabalha com imóveis na Barra e no Recreio, o site pode ter uma página por lançamento ou por empreendimento, com fotos, planta e contato direto pelo WhatsApp, em vez de mandar o cliente para um portal onde estão também os concorrentes.</p>")),
     cidade("/br/criacao-de-sites-niteroi", "Niterói", "em", "Rio de Janeiro",
            "A Meta Designer cria sites profissionais para empresas de Niterói, São Gonçalo e Maricá: design exclusivo com animações, rápido no celular e pronto para o Google e para o ChatGPT. Estúdio do Rio de Janeiro, com orçamento sem compromisso pelo WhatsApp.",
            "<p>Niterói tem um mercado de serviços forte, com muita clínica, consultório e escritório em Icaraí e no Centro, e uma clientela que compara antes de escolher. Quem procura “dentista em Icaraí” ou “advogado em Niterói” decide pelos primeiros resultados e pela confiança que o site passa.</p>"
            "<p>Um site claro, rápido e com o WhatsApp à vista faz a sua empresa entrar nessa comparação, em vez de perder o cliente para quem aparece do outro lado da ponte.</p>",
-           "Icaraí, Centro, Santa Rosa, São Francisco, Região Oceânica, São Gonçalo ou Maricá", ["oralplus", "legatus", "terraco", "serena"],
+           "Icaraí, Centro, Santa Rosa, São Francisco, Região Oceânica, São Gonçalo ou Maricá", ["oralplus", "legatus", "amplify", "conecta"],
            "RJ",
            "<p>Em Niterói atendemos empresas da cidade e também de São Gonçalo, Maricá e Itaboraí. Para a capital, veja a página de <a href=\"/br/criacao-de-sites-rio-de-janeiro\">criação de sites no Rio de Janeiro</a>.</p>" + SETORES
            + formato("Para um profissional que atende em Icaraí ou no Centro, um site de uma página costuma ser suficiente. Quem atende em Niterói e em São Gonçalo, ou tem vários serviços, ganha com páginas separadas, porque cada uma responde a uma busca diferente."),
-           [("Vocês atendem São Gonçalo e Maricá?", "Sim. Atendemos Niterói, São Gonçalo, Maricá, Itaboraí e toda a região, sempre online."),
-            ("A Meta Designer é de Niterói?", "É um estúdio do Rio de Janeiro. O atendimento é online, por WhatsApp e videochamada, então a distância não muda nada no processo.")]),
+           [("Vocês atendem São Gonçalo, Maricá e Itaboraí?", "Sim. Atendemos Niterói, São Gonçalo, Maricá, Itaboraí e toda a região, sempre online. A Meta Designer é um estúdio do Rio de Janeiro, e com o atendimento por WhatsApp e videochamada a distância não muda nada no processo."),
+            ("Meu cliente é de Niterói, mas o Google mostra empresas do Rio. Dá para mudar isso?", "Dá para melhorar as suas chances. O site passa a dizer com clareza que você atende em Niterói e em quais bairros, e fica ligado ao seu Perfil da Empresa no Google com as mesmas informações. Ninguém pode garantir posição, mas sem esses sinais o Google tende a mostrar quem está do outro lado da ponte."),
+            ("Atendo em Icaraí e na Região Oceânica. Preciso de duas páginas?", "Se você tem dois endereços, sim: uma página para cada um, com mapa e horário, dentro do mesmo site. Se atende em um endereço só e recebe clientes das duas regiões, uma página que cite as duas costuma bastar.")],
+           descricao="Criação de sites em Niterói, São Gonçalo e Maricá: design exclusivo, rápido no celular e pronto para o Google. Orçamento grátis no WhatsApp.",
+           unico=sec("Niterói não é <em>“o Rio do outro lado”</em>",
+                     "<p>Quem mora em Niterói procura serviço em Niterói. Se o seu site só diz “RJ”, o Google pode preferir mostrar empresas da capital. A página precisa citar a cidade e os bairros onde você atende, do jeito que o cliente digita.</p>"
+                     "<ul class=\"lista-check\">"
+                     "<li><strong>Icaraí e Santa Rosa</strong>: muitos consultórios, clínicas, estúdios e comércio de rua. O cliente compara pelo celular; endereço, horário e WhatsApp precisam estar à vista.</li>"
+                     "<li><strong>Centro</strong>: escritórios de advocacia e contabilidade e serviços para quem trabalha ou chega pelas barcas. O site precisa passar seriedade e explicar bem cada serviço.</li>"
+                     "<li><strong>São Francisco, Charitas e Jurujuba</strong>: serviços de bairro e gastronomia, com cliente que procura pelo nome do lugar.</li>"
+                     "<li><strong>Região Oceânica</strong> (Piratininga, Camboinhas, Itaipu): prestadores que atendem em casa e no condomínio, academias e escolas. Vale listar as regiões atendidas.</li>"
+                     "</ul>"
+                     "<h3>São Gonçalo e Maricá</h3>"
+                     "<p>Se você atende também São Gonçalo ou Maricá, vale dizer isso no site com todas as letras. São buscas diferentes, e uma seção ou página para cada cidade ajuda o Google a entender a sua área de atendimento.</p>")),
     dict(
         caminho="/br/sites-para-dentistas", tipo="servico", migalha="Sites para dentistas",
         servico="Criação de sites para dentistas e clínicas odontológicas",
-        titulo="Sites para Dentistas e Clínicas Odontológicas | Meta Designer",
-        descricao="Criação de sites para dentistas e clínicas odontológicas: agendamento pelo WhatsApp, tratamentos bem explicados, pronto para o Google e o ChatGPT e dentro das regras do CFO.",
+        titulo="Site para Dentistas e Clínicas Odontológicas | Meta Designer",
+        descricao="Sites para dentistas e clínicas odontológicas: tratamentos bem explicados, agendamento pelo WhatsApp e textos dentro das regras do CFO.",
         etiqueta="Odontologia", h1="Sites para <em>dentistas</em>",
         resumo="Criamos sites para dentistas e clínicas odontológicas que transmitem confiança, explicam cada tratamento e levam o paciente direto para o agendamento pelo WhatsApp. Prontos para o Google, para o ChatGPT e dentro das regras de publicidade do CFO.",
         corpo=sec("O que um bom site de <em>odontologia</em> precisa ter",
@@ -220,8 +278,8 @@ P_BR = [
     dict(
         caminho="/br/sites-para-advogados", tipo="servico", migalha="Sites para advogados",
         servico="Criação de sites para advogados e escritórios de advocacia",
-        titulo="Sites para Advogados e Escritórios de Advocacia | Meta Designer",
-        descricao="Criação de sites para advogados e escritórios de advocacia: áreas de atuação bem explicadas, contato pelo WhatsApp e textos dentro do Provimento 205/2021 da OAB.",
+        titulo="Site para Advogado e Escritório de Advocacia | Meta Designer",
+        descricao="Sites para advogados e escritórios de advocacia: áreas de atuação bem explicadas, contato pelo WhatsApp e textos dentro das regras da OAB.",
         etiqueta="Advocacia", h1="Sites para <em>advogados</em>",
         resumo="Criamos sites para advogados e escritórios que passam autoridade, explicam cada área de atuação em linguagem clara e facilitam o primeiro contato pelo WhatsApp, respeitando as regras de publicidade da OAB.",
         corpo=sec("Autoridade <em>sem exagero</em>",
@@ -247,8 +305,8 @@ P_BR = [
     dict(
         caminho="/br/sites-para-clinicas-de-estetica", tipo="servico", migalha="Sites para clínicas de estética",
         servico="Criação de sites para clínicas de estética e harmonização",
-        titulo="Sites para Clínicas de Estética e Harmonização | Meta Designer",
-        descricao="Criação de sites para clínicas de estética, harmonização facial e biomedicina estética: visual premium, uma página por procedimento e agendamento pelo WhatsApp.",
+        titulo="Site para Clínica de Estética e Harmonização | Meta Designer",
+        descricao="Sites para clínicas de estética e harmonização facial: visual premium, uma página por procedimento e agendamento pelo WhatsApp.",
         etiqueta="Estética", h1="Sites para <em>clínicas de estética</em>",
         resumo="Criamos sites para clínicas de estética, harmonização facial e biomedicina com visual à altura do seu atendimento: procedimentos bem explicados, galeria do espaço e agendamento direto pelo WhatsApp.",
         corpo=sec("Um site <em>tão cuidado quanto a sua clínica</em>",
