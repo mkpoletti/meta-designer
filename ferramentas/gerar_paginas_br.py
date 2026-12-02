@@ -73,6 +73,7 @@ EMPRESA = {
                      "url": "https://wa.me/5521966289500", "areaServed": "BR", "availableLanguage": ["pt-BR"]},
     "sameAs": ["https://www.instagram.com/metadesigner_1/", "https://www.behance.net/mikepoletti",
                "https://www.linkedin.com/company/metadesigner",
+               "https://www.sortlist.com/agency/meta-designer",
                "https://clutch.co/profile/meta-designer",
                "https://www.solutudo.com.br/empresas/rj/rio-janeiro/criacao-de-sites/meta-designer-43972234",
                "https://maps.google.com/?cid=12508889502504519487"],
