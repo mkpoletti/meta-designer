@@ -141,7 +141,7 @@ def rodape(c, atual=""):
   <div class="base"><span>{c["copy"]}</span><span>{leg} · <a href="{ou}" hreflang="{ol}" lang="{ol}">{on}</a></span></div>
 </footer>
 <a class="flutuante" href="{c["whats"]}" target="_blank" rel="noopener" aria-label="{c["whats_label"]}">
-  <img src="/assets/br/mike-poletti-420.webp" alt="" width="42" height="42">
+  <img src="/assets/br/mike-poletti-v2-420.webp" alt="" width="42" height="42">
   <span><small>{c["flutuante"][0]}</small><b>{c["flutuante"][1]}</b></span>
   <i class="wa-ico"></i>
 </a>'''
