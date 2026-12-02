@@ -11,7 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import gerar_paginas as pt  # noqa: E402  (reaproveita PROJ, projetos(), faq_html(), sec(), SVG e o sitemap)
 
 SITE, DOMINIO, HOJE = pt.SITE, pt.DOMINIO, pt.HOJE
-esc, sec, projetos, faq_html = pt.esc, pt.sec, pt.projetos, pt.faq_html
+esc, sec, faq_html = pt.esc, pt.sec, pt.faq_html
 WHATS = "https://wa.me/5521966289500?text=" + "Ol%C3%A1!%20Vim%20pelo%20site%20e%20quero%20um%20or%C3%A7amento%20de%20site%20para%20a%20minha%20empresa."
 
 PAGINAS_MENU_BR = [
@@ -73,6 +73,45 @@ EMPRESA = {
                      "url": "https://wa.me/5521966289500", "areaServed": "BR", "availableLanguage": ["pt-BR"]},
     "sameAs": ["https://www.instagram.com/metadesigner_1/", "https://www.behance.net/mikepoletti"],
 }
+
+
+# Portfólio no Brasil: todos os projetos, sem cidade nas etiquetas (só o tipo ou setor).
+# Ordem = a do carrossel da /br (os mais fortes primeiro). A página de Portugal usa pt.PROJ, que não muda.
+PROJ_BR = {
+    "serena": ("Serena", "Projeto conceito · Bem-estar e nutrição", "serena"),
+    "nacar": ("Nácar", "Projeto conceito · Odontologia", "nacar"),
+    "nevogilde": ("Residência Nevogilde", "Projeto conceito · Imobiliário", "nevogilde"),
+    "vita": ("Vita em Casa", "Saúde em domicílio", "vita-em-casa"),
+    "santazita": ("Santa Zita", "Odontologia", "santa-zita"),
+    "terraco": ("Terraço Nobre", "Imobiliário", "terraco-nobre"),
+    "dentix": ("Dentix", "Implantes dentários", "dentix"),
+    "legatus": ("Legatus", "Advocacia", "legatus"),
+    "cdt": ("CDT", "Logística e mudanças", "cdt-logistica"),
+    "amplify": ("Amplify", "Audiovisual", "amplify"),
+    "bica": ("Dr. António Bica", "Reabilitação oral", "antonio-bica"),
+    "oralplus": ("OralPlus", "Odontologia", "oralplus"),
+    "funchal": ("Clínica em Casa", "Atendimento de saúde em domicílio", "clinica-domicilio-funchal"),
+    "conecta": ("Conecta Viagens", "Agência de viagens", "conecta-viagens"),
+    "seo": ("Agência de SEO", "Marketing digital", "agencia-seo"),
+    "gaspar": ("António Gaspar", "Fisioterapia e exercício", "antonio-gaspar"),
+}
+MOCKUPS_BR = set(pt.MOCKUPS) | {"santa-zita", "vita-em-casa"}
+
+
+def projetos(destaque=()):
+    """Todos os projetos: primeiro os mais ligados à página, depois os restantes pela ordem da /br."""
+    ordem = list(destaque) + [k for k in PROJ_BR if k not in destaque]
+    out = []
+    for k in ordem:
+        nome, setor, img = PROJ_BR[k]
+        alt = f"Site {esc(nome)}: {esc(setor)}"
+        if img in MOCKUPS_BR:
+            tag = (f'<img src="/assets/br/proj-{img}-640.webp" srcset="/assets/br/proj-{img}-640.webp 640w, /assets/br/proj-{img}.webp 1240w" '
+                   f'sizes="(max-width:860px) 92vw, 480px" alt="{alt}" width="1240" height="698" loading="lazy" decoding="async">')
+        else:
+            tag = f'<img class="tela" src="/assets/projetos/{img}.webp" alt="{alt}" width="700" height="522" loading="lazy" decoding="async">'
+        out.append(f'<figure>{tag}<figcaption><strong>{esc(nome)}</strong>{esc(setor)}</figcaption></figure>')
+    return '<div class="projetos">' + "".join(out) + "</div>"
 
 
 def chamada(titulo, texto):
@@ -138,7 +177,7 @@ def cidade(caminho, nome, prep, uf, intro, contexto, bairros, proj, sigla, extra
               + sec(f"Para quem criamos sites <em>{prep} {nome}</em>", extra)
               + sec("Como <em>funciona</em>", "<p>Tudo online, por WhatsApp e videochamada. Você não precisa se deslocar e aprova cada etapa no seu tempo.</p>" + PROCESSO)
               + sec("O que vem <em>incluído</em>", INCLUIDO)
-              + sec("Projetos <em>do portfólio</em>", "<p>Alguns trabalhos recentes. Os projetos conceito estão identificados.</p>" + projetos(proj)),
+              + sec("Projetos <em>do portfólio</em>", "<p>Todos os nossos trabalhos. Os projetos conceito estão identificados.</p>" + projetos(proj)),
         faq=[
             (f"Quanto custa um site {prep} {nome}?", "Depende do número de páginas e das funcionalidades. Numa conversa grátis pelo WhatsApp entendemos o que a sua empresa precisa e passamos o valor exato, sem compromisso."),
         ] + ([] if unico else [
@@ -264,7 +303,7 @@ P_BR = [
                   "<li><strong>Localização e horários</strong> integrados ao Google Maps.</li>"
                   "<li><strong>Textos dentro das regras do CFO</strong>: sem promessa de resultado e com responsável técnico identificado.</li>"
                   "</ul>")
-              + sec("Projetos <em>de odontologia</em>", "<p>O Nácar é um projeto conceito.</p>" + projetos(["dentix", "oralplus", "nacar", "bica"]))
+              + sec("Projetos <em>do portfólio</em>", "<p>Primeiro os de odontologia. O Nácar é um projeto conceito.</p>" + projetos(["dentix", "oralplus", "santazita", "nacar", "bica"]))
               + sec("Como <em>funciona</em>", PROCESSO)
               + sec("O que vem <em>incluído</em>", INCLUIDO),
         faq=[
@@ -326,7 +365,7 @@ P_BR = [
                     "<li><strong>Avaliação agendada pelo WhatsApp</strong>, com a mensagem já escrita para o paciente só enviar.</li>"
                     "<li><strong>Fotos do espaço e da equipe</strong>, que passam confiança sem depender de antes e depois.</li>"
                     "</ul>")
-              + sec("Projetos <em>do portfólio</em>", "<p>A Serena é um projeto conceito.</p>" + projetos(["serena", "nacar", "oralplus", "funchal"]))
+              + sec("Projetos <em>do portfólio</em>", "<p>A Serena é um projeto conceito.</p>" + projetos(["serena", "nacar", "vita", "oralplus"]))
               + sec("Como <em>funciona</em>", PROCESSO)
               + sec("O que vem <em>incluído</em>", INCLUIDO),
         faq=[
