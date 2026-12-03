@@ -209,6 +209,13 @@ def cabeca(s, v, pag):
 <meta name="twitter:image" content="{DOM}/assets/br/og-br.jpg">
 <script type="application/ld+json">{ld}</script>
 '''
+    # imagem principal (fetchpriority="high") pré-carregada logo no <head>: ajuda o LCP
+    m = re.search(r'<img[^>]*fetchpriority="high"[^>]*>', s)
+    if m:
+        src = re.search(r'src="([^"]+)"', m.group(0)).group(1)
+        ss = re.search(r'srcset="([^"]+)"', m.group(0)); sz = re.search(r'sizes="([^"]+)"', m.group(0))
+        novo = (f'<link rel="preload" as="image" href="{src}"' + (f' imagesrcset="{ss.group(1)}"' if ss else '')
+                + (f' imagesizes="{sz.group(1)}"' if sz else '') + ' fetchpriority="high">' + NL) + novo
     s = s.replace('</head>', novo + '</head>', 1)
     s = re.sub(r'<html lang="[^"]*"', f'<html lang="{c["lang"]}" data-pais="{c["pais"]}"', s, 1)
     return s
