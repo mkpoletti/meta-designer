@@ -255,6 +255,7 @@ def fim(s, v):
   </div>
 </div>
 <script>(function(){{var b=document.currentScript.previousElementSibling;try{{if(localStorage.getItem("md-cookies"))return}}catch(e){{}}setTimeout(function(){{b.hidden=false}},1500)}})();
+(function(){{var h=document.documentElement,f=function(){{h.classList.add("ativo")}};if(matchMedia("(min-width:981px)").matches)return f();["pointerdown","touchstart","scroll","keydown","wheel"].forEach(function(e){{addEventListener(e,f,{{once:true,passive:true}})}});setTimeout(f,15000)}})();
 document.addEventListener("click",function(e){{var a=e.target.closest("[data-idioma]");if(a)document.cookie="md_lang="+a.dataset.idioma+";path=/;max-age=31536000;samesite=lax"}});</script>
 <script src="/config.js?v=20261117f" defer></script>
 <script src="/assets/br/medicao.js?v=20261123" defer></script>
@@ -274,6 +275,7 @@ CSS_EXTRA = '''
 @media (max-width:980px){.cookies{bottom:calc(96px + env(safe-area-inset-bottom));right:16px;max-width:none}}
 .rodape-legal a{color:inherit;text-decoration:underline;text-underline-offset:3px}
 @media (max-width:980px){.abertura{display:none}}
+@media (max-width:980px){html:not(.ativo) *,html:not(.ativo) *::before,html:not(.ativo) *::after{animation-play-state:paused!important}}
 .pf-n b{color:#0a52d6}
 '''
 
