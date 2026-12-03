@@ -24,9 +24,34 @@ export default {
       if (request.method !== "POST") return new Response(null, { status: 405, headers: { Allow: "POST" } });
       return eventoMeta(request, env);
     }
+    if (pathname === "/" || pathname === "/index.html") return idioma(request);
     return env.ASSETS.fetch(request);
   },
 };
+
+// Raiz: manda cada visitante para a sua versão (Brasil, Portugal ou inglês).
+// Ordem: escolha feita no seletor de idioma (cookie md_lang) > país (Cloudflare) > idioma do navegador.
+// É o "x-default" do hreflang: redireção 302 e Vary, como o Google recomenda para páginas que escolhem o idioma.
+const VERSOES = ["br", "pt", "en"];
+function idioma(request) {
+  const url = new URL(request.url);
+  const cookie = (request.headers.get("Cookie") || "").match(/(?:^|;\s*)md_lang=(br|pt|en)/);
+  let v = cookie && cookie[1];
+  if (!v) {
+    const pais = (request.cf && request.cf.country) || request.headers.get("CF-IPCountry") || "";
+    if (pais === "BR") v = "br";
+    else if (["PT", "AO", "MZ", "CV", "GW", "ST", "TL"].includes(pais)) v = "pt";
+    else {
+      const al = (request.headers.get("Accept-Language") || "").toLowerCase();
+      v = /^pt-br|,\s*pt-br/.test(al) ? "br" : /^pt|,\s*pt/.test(al) ? "pt" : "en";
+    }
+  }
+  if (!VERSOES.includes(v)) v = "en";
+  return new Response(null, {
+    status: 302,
+    headers: { Location: `${url.origin}/${v}${url.search}`, Vary: "Cookie, Accept-Language", "Cache-Control": "private, no-store" },
+  });
+}
 
 async function eventoMeta(request, env) {
   const token = env.META_CAPI_TOKEN;

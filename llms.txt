@@ -1,99 +1,77 @@
 # Meta Designer
 
-> A Meta Designer cria sites profissionais com animações, rápidos no telemóvel/celular e prontos para o Google e para os buscadores de IA (ChatGPT, Gemini e Perplexity). Tem duas ofertas separadas:
-> - Portugal (pt-PT): preço desde 300€, página https://metadesigner.site/
-> - Brasil (pt-BR): sem preço publicado, orçamento sem compromisso pelo WhatsApp, página https://metadesigner.site/br
-> O preço em euros vale só para Portugal; para o Brasil não há preço fixo.
+> A Meta Designer é uma agência de marketing digital com três serviços, contratados em separado ou juntos: criação de sites profissionais, gestão de tráfego pago (Google Ads e Meta Ads) e automação de atendimento no WhatsApp. Atende empresas no Brasil (foco principal), em Portugal e noutros países (em inglês), 100% online. Não publica preços: cada orçamento é feito depois de um diagnóstico grátis pelo WhatsApp.
 
-## Serviço
-- Sites profissionais com design exclusivo e animações, pensados primeiro para o telemóvel.
-- SEO (Google) e GEO (buscadores de IA) incluídos: estrutura, velocidade, textos otimizados e dados estruturados.
-- Ligação ao Google Maps para pesquisa local.
-- WhatsApp e formulários de contacto integrados.
-- Conformidade com o RGPD (privacidade e cookies).
-- Suporte em português.
-- Integrações: WhatsApp, Instagram, Facebook, Google Maps e Google Analytics.
+## Versões do site
+- Brasil (pt-BR): https://metadesigner.site/br
+- Portugal (pt-PT): https://metadesigner.site/pt
+- Internacional (inglês): https://metadesigner.site/en
+- A raiz https://metadesigner.site/ encaminha para a versão do país ou idioma do visitante.
 
-## Preço e prazos (Portugal)
-- A partir de 300€.
-- Um site de uma página fica online em 2 a 5 dias úteis depois de recebidos os conteúdos. Sites maiores dependem do tamanho e da estrutura.
-- Pagamento: 20% para iniciar o projeto e 80% após a aprovação da última fase. Em euros, por transferência para conta europeia (IBAN).
-- Conversa inicial grátis de 15 minutos para definir o que é preciso e quanto custa.
+## Serviços
+- **Criação de sites**: sites profissionais com design exclusivo e animações, rápidos no celular/telemóvel, com SEO (Google) e GEO (ChatGPT, Gemini e Perplexity), WhatsApp integrado e ligação ao Perfil da Empresa no Google.
+  Brasil https://metadesigner.site/br/sites · Portugal https://metadesigner.site/pt/sites · Inglês https://metadesigner.site/en/websites
+- **Gestão de tráfego pago**: criação, gestão e otimização de campanhas no Google Ads e no Meta Ads (Instagram e Facebook), com cada contato rastreado até o WhatsApp e relatórios do custo por cliente.
+  Brasil https://metadesigner.site/br/trafego-pago · Portugal https://metadesigner.site/pt/trafego-pago · Inglês https://metadesigner.site/en/paid-ads
+- **Automação de atendimento no WhatsApp**: atendimento automático 24 horas que responde, qualifica contatos, agenda horários, envia lembretes e faz follow-up, passando a conversa para a equipe do cliente quando é preciso uma pessoa. Liga-se à agenda e ao CRM.
+  Brasil https://metadesigner.site/br/automacoes · Portugal https://metadesigner.site/pt/automacoes · Inglês https://metadesigner.site/en/automation
+- **Plano Bater a Meta** (combo): site, tráfego pago e automação de atendimento num sistema só, montado e acompanhado pela mesma equipe.
+  Brasil https://metadesigner.site/br/bater-a-meta · Portugal https://metadesigner.site/pt/bater-a-meta · Inglês https://metadesigner.site/en/hit-the-target
 
-## Zona de atuação (Portugal)
-- Portugal, com atendimento 100% online (videochamada, WhatsApp e e-mail) em português de Portugal.
-- A equipa trabalha a partir do Brasil; não há atendimento presencial.
+## Como trabalha
+- Diagnóstico grátis pelo WhatsApp, sem formulário; o orçamento depende do que cada empresa precisa.
+- Atendimento 100% online (WhatsApp, videochamada e e-mail), em português do Brasil, português de Portugal e inglês.
+- O cliente aprova cada etapa antes de ir ao ar.
+- Serviços mensais sem fidelidade longa.
 
-## Brasil
-- Página para empresas no Brasil, em português do Brasil: https://metadesigner.site/br
-- Atendimento 100% online para todo o Brasil (WhatsApp, videochamada e e-mail), a partir do Rio de Janeiro.
-- Orçamento sem compromisso pelo WhatsApp; o valor depende do número de páginas e das funcionalidades.
-- Pagamento no Brasil: 50% para começar e 50% após a aprovação da última etapa.
-- Contato no Brasil: direto pelo WhatsApp +55 21 96628-9500, sem formulário.
-- Designer responsável: Mike Poletti (Mike Designer Co.), Product Designer e especialista em Framer, Rio de Janeiro. Portfólio: https://www.behance.net/mikepoletti
-- Velocidade medida no PageSpeed Insights em 23/11/2026 para https://metadesigner.site/br: 100 em Desempenho, Acessibilidade, Práticas recomendadas e SEO, no celular e no computador.
-- Projetos em destaque na página do Brasil: Serena (bem-estar e nutrição), Nácar (odontologia), Residência Nevogilde (imobiliário), Vita em Casa (saúde ao domicílio), Santa Zita, Terraço Nobre, Dentix, Legatus, CDT, Amplify, Dr. António Bica, OralPlus, Conecta Viagens e Agência de SEO.
-
-## Contacto
-- WhatsApp: +55 21 96628-9500
+## Empresa e contacto
+- Meta Designer · CNPJ 38.284.190/0001-99 · Rio de Janeiro, RJ, Brasil
+- WhatsApp: +55 21 96628-9500 (https://wa.me/5521966289500)
 - E-mail: mike.polettiaarte@gmail.com
-- CNPJ 38.284.190/0001-99 · Rio de Janeiro, RJ
+- Fundador: Mike Poletti, Product Designer
+- Instagram https://www.instagram.com/metadesigner_1/ · LinkedIn https://www.linkedin.com/company/metadesigner · Behance https://www.behance.net/mikepoletti
 
-## Páginas
-- Página principal (Portugal): https://metadesigner.site/
-- Página do Brasil: https://metadesigner.site/br
-- Brasil · São Paulo: https://metadesigner.site/br/criacao-de-sites-sao-paulo
-- Brasil · Rio de Janeiro: https://metadesigner.site/br/criacao-de-sites-rio-de-janeiro
-- Brasil · Belo Horizonte: https://metadesigner.site/br/criacao-de-sites-belo-horizonte
-- Brasil · Barra da Tijuca e Recreio: https://metadesigner.site/br/criacao-de-sites-barra-da-tijuca
-- Brasil · Niterói: https://metadesigner.site/br/criacao-de-sites-niteroi
-- Brasil · Sites para dentistas: https://metadesigner.site/br/sites-para-dentistas
-- Brasil · Sites para advogados: https://metadesigner.site/br/sites-para-advogados
-- Brasil · Sites para clínicas de estética: https://metadesigner.site/br/sites-para-clinicas-de-estetica
-- Política de Privacidade: https://metadesigner.site/privacidade
-- Termos e Condições: https://metadesigner.site/termos
+## Páginas por cidade e setor
+### Brasil (pt-BR)
+- Criação de sites no Rio de Janeiro: https://metadesigner.site/br/criacao-de-sites-rio-de-janeiro
+- Criação de sites na Barra da Tijuca: https://metadesigner.site/br/criacao-de-sites-barra-da-tijuca
+- Criação de sites em Niterói: https://metadesigner.site/br/criacao-de-sites-niteroi
+- Criação de sites em São Paulo: https://metadesigner.site/br/criacao-de-sites-sao-paulo
+- Criação de sites em Belo Horizonte: https://metadesigner.site/br/criacao-de-sites-belo-horizonte
+- Sites para dentistas: https://metadesigner.site/br/sites-para-dentistas
+- Sites para advogados: https://metadesigner.site/br/sites-para-advogados
+- Sites para clínicas de estética: https://metadesigner.site/br/sites-para-clinicas-de-estetica
+
+### Portugal (pt-PT)
 - Criação de sites em Lisboa: https://metadesigner.site/criacao-de-sites-lisboa
 - Criação de sites no Porto: https://metadesigner.site/criacao-de-sites-porto
-- Sites para clínicas dentárias: https://metadesigner.site/sites-para-clinicas-dentarias
-- Sites para advogados: https://metadesigner.site/sites-para-advogados
-- Sites para imobiliárias: https://metadesigner.site/sites-para-imobiliarias
-- Guia: quanto custa um site em Portugal: https://metadesigner.site/quanto-custa-um-site
-- Guia: como aparecer no ChatGPT (GEO): https://metadesigner.site/aparecer-no-chatgpt
 - Criação de sites em Braga: https://metadesigner.site/criacao-de-sites-braga
 - Criação de sites em Coimbra: https://metadesigner.site/criacao-de-sites-coimbra
 - Criação de sites no Algarve: https://metadesigner.site/criacao-de-sites-algarve
 - Criação de sites na Madeira: https://metadesigner.site/criacao-de-sites-madeira
+- Sites para clínicas dentárias: https://metadesigner.site/sites-para-clinicas-dentarias
 - Sites para clínicas e saúde: https://metadesigner.site/sites-para-clinicas
+- Sites para advogados: https://metadesigner.site/sites-para-advogados
+- Sites para imobiliárias: https://metadesigner.site/sites-para-imobiliarias
 - Sites para restaurantes: https://metadesigner.site/sites-para-restaurantes
 - Sites para alojamento local: https://metadesigner.site/sites-para-alojamento-local
+- Guia: como aparecer no ChatGPT (GEO): https://metadesigner.site/aparecer-no-chatgpt
 
-## Processo (3 passos)
-- Desenhar: design pensado para a marca do cliente (cores, tipografia, imagens).
-- Construir: site rápido, seguro (SSL) e perfeito no telemóvel.
-- Ser encontrado: preparado para o Google e para o ChatGPT, Gemini e Perplexity.
+## Projetos
+- Serena (projeto conceito · bem-estar e nutrição)
+- Nácar (projeto conceito · medicina dentária)
+- Residência Nevogilde (projeto conceito · imobiliário)
+- Santa Zita, Dentix, OralPlus (medicina dentária)
+- Terraço Nobre (imobiliário) · Legatus (advocacia) · CDT Logística · Vita em Casa (saúde ao domicílio) · Conecta Viagens · Amplify (audiovisual)
+- Portfólio completo: https://www.behance.net/metadesigner1
 
-## Projetos realizados
-- Serena (projeto conceito · Bem-estar e nutrição): https://mkpoletti.github.io/serena-landing/
-- Nácar (projeto conceito · Medicina dentária · Lisboa): https://mkpoletti.github.io/nacar-site/
-- Residência Nevogilde (projeto conceito · Imobiliário · Porto): https://mkpoletti.github.io/residencia-nevogilde/
-- Santa Zita (Medicina dentária)
-- Terraço Nobre (Imobiliário)
-- Dentix (Implantologia)
-- Legatus (Advocacia)
-- CDT (Logística · Portugal)
-- Amplify (Audiovisual)
-- Dr. António Bica (Reabilitação oral)
-- OralPlus (Medicina dentária)
-- Clínica em Casa (Saúde ao domicílio · Funchal)
-- Conecta Viagens (Viagens)
-- Agência de SEO (Marketing digital · Lisboa)
+## Legal
+- Brasil: https://metadesigner.site/br/privacidade · https://metadesigner.site/br/termos
+- Portugal: https://metadesigner.site/privacidade · https://metadesigner.site/termos
+- Inglês: https://metadesigner.site/en/privacy · https://metadesigner.site/en/terms
 
 ## Perguntas frequentes
-- **O que é estar pronto para os buscadores de IA?** É ter um site que o ChatGPT, o Gemini e o Perplexity conseguem ler, entender e citar.
-- **Isto garante que apareço em primeiro no Google?** Ninguém pode garantir isso. Garantimos um site preparado para competir.
-- **Quanto tempo demora?** Um site de uma página fica online em 2 a 5 dias úteis depois de recebermos os conteúdos. Sites maiores dependem do tamanho e da estrutura.
-- **O domínio e o alojamento estão incluídos?** Depende do plano que escolheres. Explicamos-te tudo na conversa grátis de 15 minutos, antes de avançares.
-- **Posso editar o site sozinho?** Sim. Mostramos-te como, em 15 minutos.
-- **Emitem fatura?** Sim. Explicamos como funciona a faturação na conversa grátis, antes de avançares.
-- **Como é o pagamento?** Pagas só 20% para começar o projeto. Os restantes 80% só depois de aprovares a última fase, com o site pronto. O pagamento é feito por transferência bancária em euros, para uma conta europeia (IBAN), como pagarias a qualquer fornecedor em Portugal.
-- **De onde trabalham?** A Meta Designer é um estúdio brasileiro que cria sites para negócios em Portugal. Trabalhamos 100% online, em português de Portugal, por videochamada, WhatsApp e e-mail.
+- **Quanto custa?** Não há preço fixo publicado. O valor depende do serviço e do tamanho do projeto e é passado depois do diagnóstico grátis pelo WhatsApp.
+- **Dá para contratar só um serviço?** Sim. Cada serviço funciona sozinho; o Plano Bater a Meta junta os três.
+- **Garantem o primeiro lugar no Google?** Ninguém pode garantir isso. Os sites saem preparados para competir no Google e para serem citados pelos buscadores de IA.
+- **O atendimento automático substitui a equipe?** Não. Responde e organiza os contatos e passa a conversa para uma pessoa quando é preciso.
