@@ -117,7 +117,12 @@
     return null;
   };
   const marcar = () => {
-    document.querySelectorAll('.pf-item').forEach(i => { if (!i.querySelector('.pf-link') && !i.dataset.mdp) { i.dataset.mdp = '1'; i.tabIndex = 0; i.setAttribute('role', 'button'); } });
+    document.querySelectorAll('.pf-item').forEach(i => {
+      if (i.querySelector('.pf-link') || i.dataset.mdp) return;
+      i.dataset.mdp = '1';
+      const j = i.querySelector('.pf-jan'); // o item continua a ser <li>; quem faz de botão é a janela da imagem
+      if (j) { j.tabIndex = 0; j.setAttribute('role', 'button'); j.setAttribute('aria-label', T.pfBtn + ': ' + nomeDe(i)); }
+    });
     document.querySelectorAll('.coluna img').forEach(i => { if (!i.closest('a')) i.dataset.mdp = '1'; });
     if (document.querySelector('[data-mdp]')) css();
   };
@@ -130,7 +135,7 @@
       `<a class="mdp-b mdp-b2" href="${zap(T.pfMsg(nome))}" target="_blank" rel="noopener">${icZap}${T.pfZap}</a>`);
   };
   document.addEventListener('click', e => { const t = alvo(e.target); if (t) { e.preventDefault(); portfolio(t); } });
-  document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset && e.target.dataset.mdp && e.target.classList.contains('pf-item')) { e.preventDefault(); portfolio(e.target); } });
+  document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('pf-jan')) { const t = alvo(e.target); if (t) { e.preventDefault(); portfolio(t); } } });
   marcar(); setTimeout(marcar, 3000); addEventListener('load', marcar);
 
   /* ---------- 2) Saída ---------- */
