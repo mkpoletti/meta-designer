@@ -67,6 +67,9 @@ for f in paginas:
         s = s.replace('<link rel="preload"', '<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>\n<link rel="preload"', 1)
     s = adiar_animacoes(s)
     # verificação do Bing Webmaster Tools na página principal: NÃO remover (o Bing volta a verificar de tempos a tempos)
+    # verificação do domínio no Meta Business (portfólio 593245733139593): NÃO remover
+    if f == 'index.html' and 'facebook-domain-verification' not in s:
+        s = s.replace('</head>', '<meta name="facebook-domain-verification" content="6bsq5zer5suw3wjqol44xqaxt8a7a9">' + chr(10) + '</head>', 1)
     if f == 'index.html' and 'msvalidate.01' not in s:
         s = s.replace('</head>', '<meta name="msvalidate.01" content="7B6D4D5E4110B9F7AB6C58B56F41D140">' + chr(10) + '</head>', 1)
     # popups (portfólio sem link e saída): um script pequeno com defer, o CSS só entra quando é preciso
