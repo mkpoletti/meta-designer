@@ -283,7 +283,7 @@ def fim(s, v):
 (function(){{var h=document.documentElement,f=function(){{h.classList.add("ativo")}};if(matchMedia("(min-width:981px)").matches)return f();["pointerdown","touchstart","scroll","keydown","wheel"].forEach(function(e){{addEventListener(e,f,{{once:true,passive:true}})}});setTimeout(f,15000)}})();
 document.addEventListener("click",function(e){{var a=e.target.closest("[data-idioma]");if(a)document.cookie="md_lang="+a.dataset.idioma+";path=/;max-age=31536000;samesite=lax"}});</script>
 <script src="/config.js?v=20261117f" defer></script>
-<script src="/assets/br/medicao.js?v=20261123" defer></script>
+<script src="/assets/br/medicao.js?v=20261204" defer></script>
 '''
     return s.replace('</body>', bloco + '</body>', 1)
 
