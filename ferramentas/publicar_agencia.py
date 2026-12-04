@@ -50,7 +50,7 @@ EMPRESA = {
     "knowsAbout": ["Criação de sites", "Tráfego pago", "Google Ads", "Meta Ads", "Automação de atendimento no WhatsApp", "SEO", "GEO"],
     "contactPoint": {"@type": "ContactPoint", "contactType": "customer service", "telephone": "+55 21 96628-9500",
                      "url": "https://wa.me/5521966289500", "availableLanguage": ["pt-BR", "pt-PT", "en"]},
-    "sameAs": ["https://www.instagram.com/metadesigner_1/", "https://www.behance.net/mikepoletti", "https://www.linkedin.com/company/metadesigner",
+    "sameAs": ["https://www.instagram.com/metadesigner_1/", "https://www.behance.net/metadesigner1", "https://www.linkedin.com/company/metadesigner",
                "https://www.sortlist.com/agency/meta-designer", "https://clutch.co/profile/meta-designer",
                "https://www.solutudo.com.br/empresas/rj/rio-janeiro/criacao-de-sites/meta-designer-43972234",
                "https://maps.google.com/?cid=12508889502504519487"],

@@ -71,7 +71,7 @@ EMPRESA = {
     "knowsAbout": ["Criação de sites", "Landing page", "Site institucional", "SEO", "GEO (otimização para buscadores de IA)", "Google Meu Negócio"],
     "contactPoint": {"@type": "ContactPoint", "contactType": "customer service", "telephone": "+55 21 96628-9500",
                      "url": "https://wa.me/5521966289500", "areaServed": "BR", "availableLanguage": ["pt-BR"]},
-    "sameAs": ["https://www.instagram.com/metadesigner_1/", "https://www.behance.net/mikepoletti",
+    "sameAs": ["https://www.instagram.com/metadesigner_1/", "https://www.behance.net/metadesigner1",
                "https://www.linkedin.com/company/metadesigner",
                "https://www.sortlist.com/agency/meta-designer",
                "https://clutch.co/profile/meta-designer",

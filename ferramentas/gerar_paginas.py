@@ -134,7 +134,7 @@ def rodape(c, atual=""):
     <div><img src="/assets/logo-claro.svg" alt="Meta Designer" width="150" height="40" loading="lazy"><p>{c["slogan"]}</p><p class="status">{c["agenda"]}</p><a class="btn-azul" href="{c["whats"]}" target="_blank" rel="noopener">{c["cta"]}</a></div>
     <div><h3>Navegação</h3>{nav}</div>
     <div><h3>{"Contacto" if c["lang"] == "pt-PT" else "Contato"}</h3><a href="{c["whats"]}" target="_blank" rel="noopener">WhatsApp +55 21 96628-9500</a>{cont}</div>
-    <div><h3>Redes</h3><a href="https://www.instagram.com/metadesigner_1/" target="_blank" rel="noopener">Instagram @metadesigner_1</a><a href="https://www.behance.net/mikepoletti" target="_blank" rel="noopener">Behance</a><span>CNPJ 38.284.190/0001-99</span></div>
+    <div><h3>Redes</h3><a href="https://www.instagram.com/metadesigner_1/" target="_blank" rel="noopener">Instagram @metadesigner_1</a><a href="https://www.behance.net/metadesigner1" target="_blank" rel="noopener">Behance</a><span>CNPJ 38.284.190/0001-99</span></div>
   </div>
   <nav class="paginas" aria-label="Páginas"><b>{c["paginas_titulo"]}</b>{pags}</nav>
   <p class="marca-gigante" aria-hidden="true"><span>Meta Designer</span><i></i></p>
