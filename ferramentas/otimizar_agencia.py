@@ -63,5 +63,12 @@ for f in paginas:
     elif 'preconnect' not in s:
         s = s.replace('<link rel="preload"', '<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>\n<link rel="preload"', 1)
     s = adiar_animacoes(s)
+    # aviso de cookies pintado logo com a página (antes surgia 1,2 s depois e o PageSpeed contava isso no Speed Index);
+    # quem já escolheu tem a classe "ck" no <html> e não o vê. O medicao.js continua a fechá-lo com hidden.
+    aviso = 'class="cookies" role="dialog" aria-live="polite" aria-label="Cookies" hidden>'
+    if aviso in s:
+        s = s.replace(aviso, aviso[:-len(' hidden>')] + '>', 1)
+        s = s.replace('</head>', '<script>try{localStorage.getItem("md-cookies")&&document.documentElement.classList.add("ck")}catch(e){}addEventListener("click",function(e){e.target.closest&&e.target.closest(".link-cookies")&&document.documentElement.classList.remove("ck")})</script>'
+                      '<style>.ck .cookies{display:none}</style>\n</head>', 1)
     open(f, 'w', encoding='utf-8', newline='\n').write(s)
 print('  páginas otimizadas:', len(paginas))
