@@ -35,7 +35,14 @@ paginas = [f for f in glob.glob('*.html') + glob.glob('pt/*.html') + glob.glob('
 for f in paginas:
     s = open(f, encoding='utf-8').read()
     s = re.sub(r'<script src="([^"]+)"(?![^>]*\bdefer)>', r'<script src="\1" defer>', s)
-    if 'preconnect' not in s:
+    # CSS dentro do HTML: a página pinta logo que o HTML chega (sem pedidos que bloqueiam a renderização)
+    def embutir(m):
+        css = m.group(1).lstrip('/')
+        return '<style>' + open(css, encoding='utf-8').read().replace('</style', '<\\/style') + '</style>'
+    s = re.sub(r'<link rel="stylesheet" href="(/a/[^"?]+\.css)\?v=[^"]*">', embutir, s)
+    if 'cdn.jsdelivr.net' not in s.replace('<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>', ''):
+        s = s.replace('<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>' + chr(10), '')
+    elif 'preconnect' not in s:
         s = s.replace('<link rel="preload"', '<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>\n<link rel="preload"', 1)
     open(f, 'w', encoding='utf-8', newline='\n').write(s)
 print('  páginas otimizadas:', len(paginas))
