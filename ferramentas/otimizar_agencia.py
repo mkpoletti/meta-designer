@@ -66,6 +66,9 @@ for f in paginas:
     elif 'preconnect' not in s:
         s = s.replace('<link rel="preload"', '<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>\n<link rel="preload"', 1)
     s = adiar_animacoes(s)
+    # verificação do Bing Webmaster Tools na página principal: NÃO remover (o Bing volta a verificar de tempos a tempos)
+    if f == 'index.html' and 'msvalidate.01' not in s:
+        s = s.replace('</head>', '<meta name="msvalidate.01" content="7B6D4D5E4110B9F7AB6C58B56F41D140">' + chr(10) + '</head>', 1)
     # popups (portfólio sem link e saída): um script pequeno com defer, o CSS só entra quando é preciso
     if 'popups.js' not in s:
         s = s.replace('</body>', f'<script src="/assets/popups.js?v={POPUPS}" defer></script>' + chr(10) + '</body>', 1)
