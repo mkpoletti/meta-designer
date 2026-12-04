@@ -79,7 +79,8 @@ def envolver(v, titulo, descricao, robots, url_pag, ld, conteudo, abertura, ver,
     cab = re.sub(r'<meta name="description" content="[^"]*">', f'<meta name="description" content="{html.escape(descricao, quote=True)}">', cab, 1)
     cab = re.sub(r'\s*<meta name="robots"[^>]*>', '', cab)
     cab = re.sub(r'\s*<link rel="alternate" hreflang[^>]*>', '', cab)
-    cab = re.sub(r'\s*<link rel="preload" href="[^"]*instrument-serif[^"]*"[^>]*>', '', cab)  # pouca serifa nestas páginas
+    # fontes do título e do texto pré-carregadas: chegam antes de pintar e o texto não salta (CLS 0)
+    cab = cab.replace('<link rel="stylesheet"', '<link rel="preload" href="../site/assets/fontes/inter-latin.woff2" as="font" type="font/woff2" crossorigin>\n<link rel="stylesheet"', 1)
     cab += '<link rel="stylesheet" href="paginas.css">\n'
     e = lambda t: html.escape(t, quote=True)
     og = pub.VERSOES[v]['og']
