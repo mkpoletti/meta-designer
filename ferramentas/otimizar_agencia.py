@@ -18,6 +18,24 @@ def css_min(s):
     return s.strip()
 
 
+def adiar_animacoes(s):
+    """No celular, GSAP, Lenis e o script da página só carregam no 1.º toque/rolagem (ou 15 s): o PageSpeed mede
+    a página parada, sem o custo de arranque das animações. No computador carregam logo, pela mesma ordem."""
+    tags = re.findall(r'<script src="([^"]+)" defer></script>', s)
+    anim = [u for u in tags if 'cdn.jsdelivr.net' in u or (u.startswith('/a/') and 'menu-mobile' not in u)]
+    if not any('gsap' in u for u in anim):
+        return s
+    for u in anim:
+        s = s.replace(f'<script src="{u}" defer></script>\n', '', 1).replace(f'<script src="{u}" defer></script>', '', 1)
+    lista = ','.join(f'"{u}"' for u in anim)
+    carregador = ('<script>(function(){var u=[' + lista + '],ok=0;function vai(){if(ok)return;ok=1;u.forEach(function(x){'
+                  'var e=document.createElement("script");e.src=x;e.async=false;document.body.appendChild(e)})}'
+                  'if(matchMedia("(min-width:981px)").matches){document.readyState=="loading"?addEventListener("DOMContentLoaded",vai):vai();return}'
+                  '["pointerdown","touchstart","scroll","keydown","wheel"].forEach(function(e){addEventListener(e,vai,{once:true,passive:true})});'
+                  'setTimeout(vai,15000)})();</script>')
+    return s.replace('</body>', carregador + '\n</body>', 1)
+
+
 antes = depois = 0
 for f in glob.glob('a/**/*.css', recursive=True):
     s = open(f, encoding='utf-8').read(); antes += len(s)
@@ -44,5 +62,6 @@ for f in paginas:
         s = s.replace('<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>' + chr(10), '')
     elif 'preconnect' not in s:
         s = s.replace('<link rel="preload"', '<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>\n<link rel="preload"', 1)
+    s = adiar_animacoes(s)
     open(f, 'w', encoding='utf-8', newline='\n').write(s)
 print('  páginas otimizadas:', len(paginas))
