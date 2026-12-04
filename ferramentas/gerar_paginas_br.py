@@ -63,7 +63,7 @@ EMPRESA = {
     "@type": "ProfessionalService", "@id": EMPRESA_ID, "name": "Meta Designer",
     "url": DOMINIO + "/br", "logo": DOMINIO + "/assets/logo.svg", "image": DOMINIO + "/assets/br/og-br.jpg",
     "description": "Estúdio de criação de sites profissionais no Rio de Janeiro, com atendimento 100% online para empresas de todo o Brasil.",
-    "telephone": "+55 21 96628-9500", "email": "mike.polettiaarte@gmail.com", "taxID": "38.284.190/0001-99",
+    "telephone": "+55 21 96628-9500", "email": "mike.polettiarte@gmail.com", "taxID": "38.284.190/0001-99",
     "address": {"@type": "PostalAddress", "addressLocality": "Rio de Janeiro", "addressRegion": "RJ", "addressCountry": "BR"},
     "areaServed": [{"@type": "Country", "name": "Brasil"}] + [
         {"@type": "City", "name": c, "containedInPlace": {"@type": "State", "name": "Rio de Janeiro"}}
@@ -385,7 +385,7 @@ PRIVACIDADE = """
 <h1>Política de Privacidade</h1>
 <p class="nota">Última atualização: 19 de novembro de 2026. Versão-base, a ser revisada por um advogado antes da versão definitiva.</p>
 <h2>1. Quem é o controlador dos seus dados</h2>
-<p>Agência de Publicidade e Marketing Digital Meta Design Ltda. (Meta Designer), CNPJ 38.284.190/0001-99, Rio de Janeiro, RJ. Para qualquer questão sobre dados pessoais, fale com a gente pelo e-mail <a href="mailto:mike.polettiaarte@gmail.com">mike.polettiaarte@gmail.com</a>.</p>
+<p>Agência de Publicidade e Marketing Digital Meta Design Ltda. (Meta Designer), CNPJ 38.284.190/0001-99, Rio de Janeiro, RJ. Para qualquer questão sobre dados pessoais, fale com a gente pelo e-mail <a href="mailto:mike.polettiarte@gmail.com">mike.polettiarte@gmail.com</a>.</p>
 <h2>2. Quais dados coletamos</h2>
 <ul><li>Dados que você envia pelo formulário: nome, WhatsApp, ramo da empresa e se já tem site.</li>
 <li>Dados que você envia pelo WhatsApp ou por e-mail, quando fala com a gente por esses canais.</li>
@@ -417,7 +417,7 @@ TERMOS = """
 <h1>Termos de Uso</h1>
 <p class="nota">Última atualização: 19 de novembro de 2026. Versão-base, a ser revisada por um advogado antes da versão definitiva.</p>
 <h2>1. Identificação</h2>
-<p>Este site pertence à Agência de Publicidade e Marketing Digital Meta Design Ltda. (Meta Designer), CNPJ 38.284.190/0001-99, Rio de Janeiro, RJ. Contato: <a href="mailto:mike.polettiaarte@gmail.com">mike.polettiaarte@gmail.com</a>.</p>
+<p>Este site pertence à Agência de Publicidade e Marketing Digital Meta Design Ltda. (Meta Designer), CNPJ 38.284.190/0001-99, Rio de Janeiro, RJ. Contato: <a href="mailto:mike.polettiarte@gmail.com">mike.polettiarte@gmail.com</a>.</p>
 <h2>2. Objeto</h2>
 <p>Estes termos regulam o uso do site e o pedido de orçamentos para criação de sites. A contratação de um serviço é sempre formalizada por proposta escrita, com escopo, valor, prazos e condições de pagamento.</p>
 <h2>3. Valores e pagamento</h2>
