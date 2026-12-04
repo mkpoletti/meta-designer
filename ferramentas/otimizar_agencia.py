@@ -36,6 +36,9 @@ def adiar_animacoes(s):
     return s.replace('</body>', carregador + '\n</body>', 1)
 
 
+import hashlib
+POPUPS = hashlib.md5(open('assets/popups.js', 'rb').read()).hexdigest()[:8]
+
 antes = depois = 0
 for f in glob.glob('a/**/*.css', recursive=True):
     s = open(f, encoding='utf-8').read(); antes += len(s)
@@ -63,6 +66,9 @@ for f in paginas:
     elif 'preconnect' not in s:
         s = s.replace('<link rel="preload"', '<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>\n<link rel="preload"', 1)
     s = adiar_animacoes(s)
+    # popups (portfólio sem link e saída): um script pequeno com defer, o CSS só entra quando é preciso
+    if 'popups.js' not in s:
+        s = s.replace('</body>', f'<script src="/assets/popups.js?v={POPUPS}" defer></script>' + chr(10) + '</body>', 1)
     # a Inter (texto corrido) também pré-carregada: sem troca de letra visível depois da 1.ª pintura
     inter = '<link rel="preload" href="/assets/fontes/inter-latin.woff2" as="font" type="font/woff2" crossorigin>'
     if 'inter-latin.woff2' in s and 'rel="preload" href="/assets/fontes/inter-latin.woff2"' not in s:
