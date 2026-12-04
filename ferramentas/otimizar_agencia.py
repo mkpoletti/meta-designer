@@ -63,6 +63,10 @@ for f in paginas:
     elif 'preconnect' not in s:
         s = s.replace('<link rel="preload"', '<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>\n<link rel="preload"', 1)
     s = adiar_animacoes(s)
+    # a Inter (texto corrido) também pré-carregada: sem troca de letra visível depois da 1.ª pintura
+    inter = '<link rel="preload" href="/assets/fontes/inter-latin.woff2" as="font" type="font/woff2" crossorigin>'
+    if 'inter-latin.woff2' in s and 'rel="preload" href="/assets/fontes/inter-latin.woff2"' not in s:
+        s = s.replace('<link rel="preload"', inter + chr(10) + '<link rel="preload"', 1)
     # aviso de cookies pintado logo com a página (antes surgia 1,2 s depois e o PageSpeed contava isso no Speed Index);
     # quem já escolheu tem a classe "ck" no <html> e não o vê. O medicao.js continua a fechá-lo com hidden.
     aviso = 'class="cookies" role="dialog" aria-live="polite" aria-label="Cookies" hidden>'
