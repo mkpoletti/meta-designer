@@ -24,33 +24,44 @@ export default {
       if (request.method !== "POST") return new Response(null, { status: 405, headers: { Allow: "POST" } });
       return eventoMeta(request, env);
     }
-    if (pathname === "/" || pathname === "/index.html") return idioma(request);
+    if (pathname === "/" || pathname === "/index.html") return raiz(request, env);
+    const destino = MUDOU[pathname.replace(/\/$/, "")] || (pathname.startsWith("/br/") ? pathname.slice(3).replace(/\/$/, "") : null);
+    if (destino) return Response.redirect(new URL(request.url).origin + destino + new URL(request.url).search, 301);
     return env.ASSETS.fetch(request);
   },
 };
 
-// Raiz: manda cada visitante para a sua versão (Brasil, Portugal ou inglês).
-// Ordem: escolha feita no seletor de idioma (cookie md_lang) > país (Cloudflare) > idioma do navegador.
-// É o "x-default" do hreflang: redireção 302 e Vary, como o Google recomenda para páginas que escolhem o idioma.
-const VERSOES = ["br", "pt", "en"];
-function idioma(request) {
+// Endereços antigos (até 04/12/2026): o Brasil saiu de /br para a raiz e as páginas antigas de Portugal foram para /pt/...
+const PT_ANTIGAS = ["criacao-de-sites-lisboa", "criacao-de-sites-porto", "criacao-de-sites-braga", "criacao-de-sites-coimbra",
+  "criacao-de-sites-algarve", "criacao-de-sites-madeira", "sites-para-clinicas-dentarias", "sites-para-clinicas",
+  "sites-para-imobiliarias", "sites-para-restaurantes", "sites-para-alojamento-local", "quanto-custa-um-site", "aparecer-no-chatgpt"];
+const MUDOU = Object.fromEntries([["/br", "/"], ["/br1", "/"], ["/pt1", "/pt"], ...PT_ANTIGAS.map((p) => ["/" + p, "/pt/" + p])]);
+
+// Raiz = versão do Brasil (principal). Quem chega de fora vai para a sua versão:
+// escolha feita no seletor de idioma (cookie md_lang) > país (Cloudflare) > idioma do navegador.
+// Robôs (Google, Bing, PageSpeed, pré-visualizações) e pedidos sem Accept-Language ficam sempre na versão do Brasil.
+const ROBO = /bot|crawl|spider|slurp|lighthouse|pagespeed|headless|preview|facebookexternalhit|whatsapp|telegram|linkedin/i;
+async function raiz(request, env) {
   const url = new URL(request.url);
-  const cookie = (request.headers.get("Cookie") || "").match(/(?:^|;\s*)md_lang=(br|pt|en)/);
+  const al = (request.headers.get("Accept-Language") || "").toLowerCase();
+  const cookie = (request.headers.get("Cookie") || "").match(/(?:^|;\s*)md_lang=(br|pt|en)/);
   let v = cookie && cookie[1];
-  if (!v) {
+  if (!v && al && !ROBO.test(request.headers.get("User-Agent") || "")) {
     const pais = (request.cf && request.cf.country) || request.headers.get("CF-IPCountry") || "";
     if (pais === "BR") v = "br";
     else if (["PT", "AO", "MZ", "CV", "GW", "ST", "TL"].includes(pais)) v = "pt";
-    else {
-      const al = (request.headers.get("Accept-Language") || "").toLowerCase();
-      v = /^pt-br|,\s*pt-br/.test(al) ? "br" : /^pt|,\s*pt/.test(al) ? "pt" : "en";
-    }
+    else v = /^pt-br|,\s*pt-br/.test(al) ? "br" : /^pt|,\s*pt/.test(al) ? "pt" : "en";
   }
-  if (!VERSOES.includes(v)) v = "en";
-  return new Response(null, {
-    status: 302,
-    headers: { Location: `${url.origin}/${v}${url.search}`, Vary: "Cookie, Accept-Language", "Cache-Control": "private, no-store" },
-  });
+  if (v === "pt" || v === "en") {
+    return new Response(null, {
+      status: 302,
+      headers: { Location: `${url.origin}/${v}${url.search}`, Vary: "Cookie, Accept-Language", "Cache-Control": "private, no-store" },
+    });
+  }
+  const r = await env.ASSETS.fetch(new Request(url.origin + "/", request));
+  const resp = new Response(r.body, r);
+  resp.headers.set("Vary", "Cookie, Accept-Language");
+  return resp;
 }
 
 async function eventoMeta(request, env) {

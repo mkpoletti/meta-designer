@@ -3,20 +3,20 @@
 > A Meta Designer é uma agência de marketing digital com três serviços, contratados em separado ou juntos: criação de sites profissionais, gestão de tráfego pago (Google Ads e Meta Ads) e automação de atendimento no WhatsApp. Atende empresas no Brasil (foco principal), em Portugal e noutros países (em inglês), 100% online. Não publica preços: cada orçamento é feito depois de um diagnóstico grátis pelo WhatsApp.
 
 ## Versões do site
-- Brasil (pt-BR): https://metadesigner.site/br
+- Brasil (pt-BR): https://metadesigner.site/
 - Portugal (pt-PT): https://metadesigner.site/pt
 - Internacional (inglês): https://metadesigner.site/en
-- A raiz https://metadesigner.site/ encaminha para a versão do país ou idioma do visitante.
+- A raiz https://metadesigner.site/ é a versão do Brasil (principal); visitantes de Portugal e de outros países são encaminhados para /pt ou /en.
 
 ## Serviços
 - **Criação de sites**: sites profissionais com design exclusivo e animações, rápidos no celular/telemóvel, com SEO (Google) e GEO (ChatGPT, Gemini e Perplexity), WhatsApp integrado e ligação ao Perfil da Empresa no Google.
-  Brasil https://metadesigner.site/br/sites · Portugal https://metadesigner.site/pt/sites · Inglês https://metadesigner.site/en/websites
+  Brasil https://metadesigner.site/sites · Portugal https://metadesigner.site/pt/sites · Inglês https://metadesigner.site/en/websites
 - **Gestão de tráfego pago**: criação, gestão e otimização de campanhas no Google Ads e no Meta Ads (Instagram e Facebook), com cada contato rastreado até o WhatsApp e relatórios do custo por cliente.
-  Brasil https://metadesigner.site/br/trafego-pago · Portugal https://metadesigner.site/pt/trafego-pago · Inglês https://metadesigner.site/en/paid-ads
+  Brasil https://metadesigner.site/trafego-pago · Portugal https://metadesigner.site/pt/trafego-pago · Inglês https://metadesigner.site/en/paid-ads
 - **Automação de atendimento no WhatsApp**: atendimento automático 24 horas que responde, qualifica contatos, agenda horários, envia lembretes e faz follow-up, passando a conversa para a equipe do cliente quando é preciso uma pessoa. Liga-se à agenda e ao CRM.
-  Brasil https://metadesigner.site/br/automacoes · Portugal https://metadesigner.site/pt/automacoes · Inglês https://metadesigner.site/en/automation
+  Brasil https://metadesigner.site/automacoes · Portugal https://metadesigner.site/pt/automacoes · Inglês https://metadesigner.site/en/automation
 - **Plano Bater a Meta** (combo): site, tráfego pago e automação de atendimento num sistema só, montado e acompanhado pela mesma equipe.
-  Brasil https://metadesigner.site/br/bater-a-meta · Portugal https://metadesigner.site/pt/bater-a-meta · Inglês https://metadesigner.site/en/hit-the-target
+  Brasil https://metadesigner.site/bater-a-meta · Portugal https://metadesigner.site/pt/bater-a-meta · Inglês https://metadesigner.site/en/hit-the-target
 
 ## Como trabalha
 - Diagnóstico grátis pelo WhatsApp, sem formulário; o orçamento depende do que cada empresa precisa.
@@ -33,29 +33,29 @@
 
 ## Páginas por cidade e setor
 ### Brasil (pt-BR)
-- Criação de sites no Rio de Janeiro: https://metadesigner.site/br/criacao-de-sites-rio-de-janeiro
-- Criação de sites na Barra da Tijuca: https://metadesigner.site/br/criacao-de-sites-barra-da-tijuca
-- Criação de sites em Niterói: https://metadesigner.site/br/criacao-de-sites-niteroi
-- Criação de sites em São Paulo: https://metadesigner.site/br/criacao-de-sites-sao-paulo
-- Criação de sites em Belo Horizonte: https://metadesigner.site/br/criacao-de-sites-belo-horizonte
-- Sites para dentistas: https://metadesigner.site/br/sites-para-dentistas
-- Sites para advogados: https://metadesigner.site/br/sites-para-advogados
-- Sites para clínicas de estética: https://metadesigner.site/br/sites-para-clinicas-de-estetica
+- Criação de sites no Rio de Janeiro: https://metadesigner.site/criacao-de-sites-rio-de-janeiro
+- Criação de sites na Barra da Tijuca: https://metadesigner.site/criacao-de-sites-barra-da-tijuca
+- Criação de sites em Niterói: https://metadesigner.site/criacao-de-sites-niteroi
+- Criação de sites em São Paulo: https://metadesigner.site/criacao-de-sites-sao-paulo
+- Criação de sites em Belo Horizonte: https://metadesigner.site/criacao-de-sites-belo-horizonte
+- Sites para dentistas: https://metadesigner.site/sites-para-dentistas
+- Sites para advogados: https://metadesigner.site/sites-para-advogados
+- Sites para clínicas de estética: https://metadesigner.site/sites-para-clinicas-de-estetica
 
 ### Portugal (pt-PT)
-- Criação de sites em Lisboa: https://metadesigner.site/criacao-de-sites-lisboa
-- Criação de sites no Porto: https://metadesigner.site/criacao-de-sites-porto
-- Criação de sites em Braga: https://metadesigner.site/criacao-de-sites-braga
-- Criação de sites em Coimbra: https://metadesigner.site/criacao-de-sites-coimbra
-- Criação de sites no Algarve: https://metadesigner.site/criacao-de-sites-algarve
-- Criação de sites na Madeira: https://metadesigner.site/criacao-de-sites-madeira
-- Sites para clínicas dentárias: https://metadesigner.site/sites-para-clinicas-dentarias
-- Sites para clínicas e saúde: https://metadesigner.site/sites-para-clinicas
-- Sites para advogados: https://metadesigner.site/sites-para-advogados
-- Sites para imobiliárias: https://metadesigner.site/sites-para-imobiliarias
-- Sites para restaurantes: https://metadesigner.site/sites-para-restaurantes
-- Sites para alojamento local: https://metadesigner.site/sites-para-alojamento-local
-- Guia: como aparecer no ChatGPT (GEO): https://metadesigner.site/aparecer-no-chatgpt
+- Criação de sites em Lisboa: https://metadesigner.site/pt/criacao-de-sites-lisboa
+- Criação de sites no Porto: https://metadesigner.site/pt/criacao-de-sites-porto
+- Criação de sites em Braga: https://metadesigner.site/pt/criacao-de-sites-braga
+- Criação de sites em Coimbra: https://metadesigner.site/pt/criacao-de-sites-coimbra
+- Criação de sites no Algarve: https://metadesigner.site/pt/criacao-de-sites-algarve
+- Criação de sites na Madeira: https://metadesigner.site/pt/criacao-de-sites-madeira
+- Sites para clínicas dentárias: https://metadesigner.site/pt/sites-para-clinicas-dentarias
+- Sites para clínicas e saúde: https://metadesigner.site/pt/sites-para-clinicas
+- Sites para advogados: https://metadesigner.site/pt/sites-para-advogados
+- Sites para imobiliárias: https://metadesigner.site/pt/sites-para-imobiliarias
+- Sites para restaurantes: https://metadesigner.site/pt/sites-para-restaurantes
+- Sites para alojamento local: https://metadesigner.site/pt/sites-para-alojamento-local
+- Guia: como aparecer no ChatGPT (GEO): https://metadesigner.site/pt/aparecer-no-chatgpt
 
 ## Projetos
 - Serena (projeto conceito · bem-estar e nutrição)
@@ -66,8 +66,8 @@
 - Portfólio completo: https://www.behance.net/metadesigner1
 
 ## Legal
-- Brasil: https://metadesigner.site/br/privacidade · https://metadesigner.site/br/termos
-- Portugal: https://metadesigner.site/privacidade · https://metadesigner.site/termos
+- Brasil: https://metadesigner.site/privacidade · https://metadesigner.site/termos
+- Portugal: https://metadesigner.site/pt/privacidade · https://metadesigner.site/pt/termos
 - Inglês: https://metadesigner.site/en/privacy · https://metadesigner.site/en/terms
 
 ## Perguntas frequentes

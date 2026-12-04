@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Publica o site novo da agência (meta-designer/agencia*) dentro de site/ nas 3 versões.
 
-  Brasil   agencia     -> /br, /br/sites, /br/trafego-pago, /br/automacoes, /br/bater-a-meta
+  Brasil   agencia     -> /, /sites, /trafego-pago, /automacoes, /bater-a-meta   (versão principal, na raiz)
   Portugal agencia-pt  -> /pt, /pt/...
   Inglês   agencia-en  -> /en, /en/...
 
@@ -26,8 +26,8 @@ VERSOES = {
     'en': dict(src='agencia-en', lang='en', og='en_US', pais='INT', rot='EN', nome='English'),
 }
 LEGAL = {
-    'br': ('/br/privacidade', '/br/termos', 'Privacidade', 'Termos de uso'),
-    'pt': ('/privacidade', '/termos', 'Privacidade', 'Termos de utilização'),
+    'br': ('/privacidade', '/termos', 'Privacidade', 'Termos de uso'),
+    'pt': ('/pt/privacidade', '/pt/termos', 'Privacidade', 'Termos de utilização'),
     'en': ('/en/privacy', '/en/terms', 'Privacy', 'Terms of use'),
 }
 COOKIES = {
@@ -42,7 +42,7 @@ COOKIES = {
                ac='Accept', rec='Decline', per='Customize'),
 }
 EMPRESA = {
-    "@type": "ProfessionalService", "@id": f"{DOM}/#empresa", "name": "Meta Designer", "url": f"{DOM}/br",
+    "@type": "ProfessionalService", "@id": f"{DOM}/#empresa", "name": "Meta Designer", "url": f"{DOM}/",
     "logo": f"{DOM}/assets/logo.svg", "image": f"{DOM}/assets/br/og-br.jpg",
     "telephone": "+55 21 96628-9500", "taxID": "38.284.190/0001-99",
     "address": {"@type": "PostalAddress", "addressLocality": "Rio de Janeiro", "addressRegion": "RJ", "addressCountry": "BR"},
@@ -76,19 +76,8 @@ SERVICOS = {
 }
 
 # ligações do rodapé para as páginas de cidade e de setor do mesmo país (só as que existem em site/)
-LOCAIS = {
-    'br': [('Criação de sites', [('br/criacao-de-sites-rio-de-janeiro', 'Rio de Janeiro'), ('br/criacao-de-sites-barra-da-tijuca', 'Barra da Tijuca'),
-                                 ('br/criacao-de-sites-niteroi', 'Niterói'), ('br/criacao-de-sites-sao-paulo', 'São Paulo'),
-                                 ('br/criacao-de-sites-belo-horizonte', 'Belo Horizonte')]),
-           ('Sites para', [('br/sites-para-dentistas', 'Dentistas'), ('br/sites-para-advogados', 'Advogados'),
-                           ('br/sites-para-clinicas-de-estetica', 'Clínicas de estética')])],
-    'pt': [('Criação de sites', [('criacao-de-sites-lisboa', 'Lisboa'), ('criacao-de-sites-porto', 'Porto'), ('criacao-de-sites-braga', 'Braga'),
-                                 ('criacao-de-sites-coimbra', 'Coimbra'), ('criacao-de-sites-algarve', 'Algarve'), ('criacao-de-sites-madeira', 'Madeira')]),
-           ('Sites para', [('sites-para-clinicas-dentarias', 'Clínicas dentárias'), ('sites-para-clinicas', 'Clínicas'),
-                           ('sites-para-advogados', 'Advogados'), ('sites-para-imobiliarias', 'Imobiliárias'),
-                           ('sites-para-restaurantes', 'Restaurantes'), ('sites-para-alojamento-local', 'Alojamento local')])],
-    'en': [],
-}
+# ligações do rodapé para cidades/setores: retiradas a pedido do utilizador (04/12/2026)
+LOCAIS = {'br': [], 'pt': [], 'en': []}
 
 
 # endereços em inglês com palavras em inglês (melhor para o SEO internacional)
@@ -96,8 +85,16 @@ SLUG = {'en': {'sites': 'websites', 'trafego-pago': 'paid-ads', 'automacoes': 'a
 
 
 def cam(v, p):
-    """Caminho público da página p na versão v, sem barra inicial (ex.: 'en/paid-ads')."""
-    return v + (f"/{SLUG.get(v, {}).get(p, p)}" if p else '')
+    """Caminho público da página p na versão v, sem barra inicial (ex.: 'en/paid-ads'; o Brasil fica na raiz: '' e 'sites')."""
+    p = SLUG.get(v, {}).get(p, p)
+    if v == 'br':
+        return p
+    return v + (f"/{p}" if p else '')
+
+
+def ficheiro(c):
+    """Ficheiro em site/ que serve o caminho público c ('' = index.html)."""
+    return os.path.join(SITE, (c or 'index') + '.html')
 
 
 def url(v, p):
@@ -117,6 +114,27 @@ def gravar(c, s):
 
 def assets(s):
     return re.sub(r'(?:\.\./)+site/assets/', '/assets/', s)
+
+
+def hash_versao(src):
+    """Mesmo hash que copiar_estaticos() dá aos URLs de /a/<v>/ (usado também pela moldura das páginas antigas)."""
+    h = hashlib.md5()
+    for base, _, fs in os.walk(src):
+        for f in sorted(fs):
+            if f.endswith(('.css', '.js')) and not f.startswith('_'):
+                h.update(assets(ler(os.path.join(base, f))).encode())
+    return h.hexdigest()[:8]
+
+
+def sincronizar_paginas():
+    """paginas.css e paginas.js (moldura das páginas de cidade/setor/guias) vivem em agencia/; copia para as outras versões."""
+    for v, c in VERSOES.items():
+        if c['src'] == 'agencia':
+            continue
+        for f in ('paginas.css', 'paginas.js'):
+            o, d = os.path.join(RAIZ, 'agencia', f), os.path.join(RAIZ, c['src'], f)
+            if os.path.exists(o) and os.path.isdir(os.path.dirname(d)):
+                shutil.copyfile(o, d)
 
 
 def copiar_estaticos(v, src):
@@ -170,7 +188,7 @@ def cabeca(s, v, pag):
     s = re.sub(r'\s*<meta name="robots"[^>]*>', '', s)
     s = re.sub(r'\s*<link rel="alternate" hreflang[^>]*>', '', s)
     alt = ''.join(f'\n<link rel="alternate" hreflang="{VERSOES[x]["lang"]}" href="{url(x, pag)}">' for x in VERSOES)
-    alt += f'\n<link rel="alternate" hreflang="x-default" href="{DOM + "/" if not pag else url("en", pag)}">'
+    alt += f'\n<link rel="alternate" hreflang="x-default" href="{url("en", pag)}">'
     og_alt = ''.join(f'\n<meta property="og:locale:alternate" content="{VERSOES[x]["og"]}">' for x in VERSOES if x != v)
     e = lambda t: html.escape(t, quote=True)
     nomes = {'br': 'Início', 'pt': 'Início', 'en': 'Home'}
@@ -237,7 +255,7 @@ def rodape(s, v):
     pri, ter, tp, tt = LEGAL[v]
     locais = ''
     for rot, lista in LOCAIS[v]:
-        ls = [f'<a href="/{l}">{n}</a>' for l, n in lista if os.path.exists(os.path.join(SITE, l + '.html'))]
+        ls = [f'<a href="/{l}">{n}</a>' for l, n in lista if os.path.exists(ficheiro(l))]
         if ls:
             locais += f'  <p class="rodape-legal">{rot}: ' + ' · '.join(ls) + '</p>\n  '
     return re.sub(r'(<footer class="rodape">.*?)(</footer>)',
@@ -288,6 +306,7 @@ CSS_EXTRA = '''
 
 
 def main():
+    sincronizar_paginas()
     publicadas = []
     for v, c in VERSOES.items():
         src = os.path.join(RAIZ, c['src'])
@@ -305,24 +324,24 @@ def main():
             s = seletor(s, v, pag)
             s = rodape(s, v)
             s = fim(s, v)
-            destino = os.path.join(SITE, cam(v, pag) + '.html')
+            destino = ficheiro(cam(v, pag))
             gravar(destino, s)
             publicadas.append((v, pag))
             print('  ok', url(v, pag))
     return publicadas
 
 
-# Páginas antigas que continuam no ar (mesmos endereços): Portugal na raiz e Brasil em /br/...
+# Páginas de cidade, setor e guias (geradas por gerar_paginas.py e gerar_paginas_br.py no mesmo visual)
 ANTIGAS = {
-    'pt': ['criacao-de-sites-lisboa', 'criacao-de-sites-porto', 'criacao-de-sites-braga', 'criacao-de-sites-coimbra',
-           'criacao-de-sites-algarve', 'criacao-de-sites-madeira', 'sites-para-clinicas-dentarias', 'sites-para-clinicas',
-           'sites-para-advogados', 'sites-para-imobiliarias', 'sites-para-restaurantes', 'sites-para-alojamento-local',
-           'quanto-custa-um-site', 'aparecer-no-chatgpt'],
-    'br': ['br/criacao-de-sites-rio-de-janeiro', 'br/criacao-de-sites-sao-paulo', 'br/criacao-de-sites-belo-horizonte',
-           'br/criacao-de-sites-barra-da-tijuca', 'br/criacao-de-sites-niteroi', 'br/sites-para-dentistas',
-           'br/sites-para-advogados', 'br/sites-para-clinicas-de-estetica'],
+    'pt': ['pt/criacao-de-sites-lisboa', 'pt/criacao-de-sites-porto', 'pt/criacao-de-sites-braga', 'pt/criacao-de-sites-coimbra',
+           'pt/criacao-de-sites-algarve', 'pt/criacao-de-sites-madeira', 'pt/sites-para-clinicas-dentarias', 'pt/sites-para-clinicas',
+           'pt/sites-para-advogados', 'pt/sites-para-imobiliarias', 'pt/sites-para-restaurantes', 'pt/sites-para-alojamento-local',
+           'pt/quanto-custa-um-site', 'pt/aparecer-no-chatgpt'],
+    'br': ['criacao-de-sites-rio-de-janeiro', 'criacao-de-sites-sao-paulo', 'criacao-de-sites-belo-horizonte',
+           'criacao-de-sites-barra-da-tijuca', 'criacao-de-sites-niteroi', 'sites-para-dentistas',
+           'sites-para-advogados', 'sites-para-clinicas-de-estetica'],
 }
-LEGAIS = [('br/privacidade', 'privacidade', 'en/privacy'), ('br/termos', 'termos', 'en/terms')]
+LEGAIS = [('privacidade', 'pt/privacidade', 'en/privacy'), ('termos', 'pt/termos', 'en/terms')]
 
 
 NL = chr(10)
@@ -337,24 +356,36 @@ def sitemap():
         linhas.append(x + '</url>')
     for pag in PAGINAS:
         alts = [(VERSOES[v]['lang'], cam(v, pag)) for v in VERSOES]
-        alts.append(('x-default', '' if not pag else cam('en', pag)))
+        alts.append(('x-default', cam('en', pag)))
         for v in VERSOES:
             item(cam(v, pag), '1.0' if not pag and v == 'br' else '0.9' if v == 'br' else '0.8', alts)
     for v, lista in ANTIGAS.items():
         for l in lista:
-            if os.path.exists(os.path.join(SITE, l + '.html')):
+            if os.path.exists(ficheiro(l)):
                 item(l, '0.7' if v == 'br' else '0.6')
     for trio in LEGAIS:
         alts = list(zip(['pt-BR', 'pt-PT', 'en'], trio))
         for l in trio:
-            if os.path.exists(os.path.join(SITE, l + '.html')):
-                item(l, '0.3', [a for a in alts if os.path.exists(os.path.join(SITE, a[1] + '.html'))], 'yearly')
+            if os.path.exists(ficheiro(l)):
+                item(l, '0.3', [a for a in alts if os.path.exists(ficheiro(a[1]))], 'yearly')
     xml = ('<?xml version="1.0" encoding="UTF-8"?>' + NL + '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
            'xmlns:xhtml="http://www.w3.org/1999/xhtml">' + NL + NL.join(linhas) + NL + '</urlset>' + NL)
     gravar(os.path.join(SITE, 'sitemap.xml'), xml)
     print('  sitemap:', len(linhas), 'endereços')
 
 
+def antigas():
+    """Páginas de cidade, setor, guias, legais e 404 na moldura nova (Brasil na raiz, Portugal em /pt/)."""
+    import gerar_paginas, gerar_paginas_br
+    gerar_paginas.main()
+    gerar_paginas_br.main()
+    import moldura
+    moldura.legais_en()
+
+
 if __name__ == '__main__':
+    import sys
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     main()
+    antigas()
     sitemap()

@@ -120,12 +120,9 @@ def projetos(destaque=()):
 
 
 def chamada(titulo, texto):
-    return f'''<section class="chamada">
-  <h2>{titulo}</h2>
-  <p>{texto}</p>
-  <div class="botoes"><a class="btn-wa" href="{WHATS}" target="_blank" rel="noopener">{pt.SVG_WA}Pedir orçamento pelo WhatsApp</a></div>
-  <p class="nota">Abre o WhatsApp direto, sem preencher nada.</p>
-</section>'''
+    import moldura
+    return moldura.chamada_final(titulo, texto, f'<a class="btn-wa" href="{WHATS}" target="_blank" rel="noopener">{pt.SVG_WA}Pedir orçamento pelo WhatsApp</a>',
+                                 "Abre o WhatsApp direto, sem preencher nada.")
 
 
 def relacionados(atual):
@@ -222,7 +219,7 @@ P_BR = [
            "<p>Somos do Rio e conhecemos a forma como o carioca pesquisa: por bairro, por indicação e cada vez mais perguntando para a inteligência artificial. O site é pensado para responder a essas três frentes.</p>",
            "Copacabana, Botafogo, Centro, Tijuca, Méier, Barra da Tijuca ou Campo Grande", ["amplify", "conecta", "terraco", "oralplus"],
            "RJ",
-           "<p>No Rio atendemos empresas da capital, da Baixada, de Niterói e da Região Serrana. Temos páginas próprias para a <a href=\"/br/criacao-de-sites-barra-da-tijuca\">Barra da Tijuca e o Recreio</a> e para <a href=\"/br/criacao-de-sites-niteroi\">Niterói</a>.</p>" + SETORES
+           "<p>No Rio atendemos empresas da capital, da Baixada, de Niterói e da Região Serrana. Temos páginas próprias para a <a href=\"/br/criacao-de-sites-barra-da-tijuca\">Barra da Tijuca</a> e para <a href=\"/br/criacao-de-sites-niteroi\">Niterói</a>.</p>" + SETORES
            + formato("No Rio, muita empresa pequena começa só com o Instagram e sente falta do site quando o cliente procura no Google e não encontra. Um site de uma página já resolve esse primeiro passo. Clínicas, escritórios e empresas com várias unidades ou serviços costumam precisar de um site institucional, com uma página para cada serviço."),
            [("A Meta Designer fica no Rio de Janeiro?", "Sim. É um estúdio do Rio de Janeiro, com CNPJ carioca. O atendimento é online, por WhatsApp e videochamada, para a capital e para todo o estado."),
             ("Vocês atendem a Zona Norte, a Zona Sul, o Centro e a Baixada?", "Sim. Atendemos empresas de qualquer bairro do Rio e também da Baixada Fluminense (Duque de Caxias, Nova Iguaçu, São João de Meriti), de Niterói, de São Gonçalo e da Região Serrana."),
@@ -249,28 +246,28 @@ P_BR = [
            [("A Meta Designer é uma empresa de Belo Horizonte?", "Não. É um estúdio do Rio de Janeiro que atende empresas de Belo Horizonte 100% online, por WhatsApp e videochamada."),
             ("Vocês atendem Contagem, Betim e Nova Lima?", "Sim. Atendemos toda a região metropolitana de Belo Horizonte e as outras cidades de Minas Gerais da mesma forma.")]),
     cidade("/br/criacao-de-sites-barra-da-tijuca", "Barra da Tijuca", "na", "Rio de Janeiro",
-           "A Meta Designer cria sites profissionais para empresas da Barra da Tijuca, do Recreio dos Bandeirantes e de Jacarepaguá: design exclusivo com animações, rápido no celular e pronto para o Google e para o ChatGPT. Estúdio do Rio de Janeiro, com orçamento sem compromisso pelo WhatsApp.",
-           "<p>A Barra concentra clínicas, consultórios, escritórios e lojas em centros empresariais e shoppings ao longo da Avenida das Américas. Quem mora na região resolve quase tudo por perto e procura no celular: “dentista na Barra”, “advogado no Recreio”, “clínica de estética perto de mim”.</p>"
+           "A Meta Designer cria sites profissionais para empresas da Barra da Tijuca, de Jacarepaguá e de toda a Zona Oeste: design exclusivo com animações, rápido no celular e pronto para o Google e para o ChatGPT. Estúdio do Rio de Janeiro, com orçamento sem compromisso pelo WhatsApp.",
+           "<p>A Barra concentra clínicas, consultórios, escritórios e lojas em centros empresariais e shoppings ao longo da Avenida das Américas. Quem mora na região resolve quase tudo por perto e procura no celular: “dentista na Barra”, “advogado em Jacarepaguá”, “clínica de estética perto de mim”.</p>"
            "<p>Para aparecer nessas buscas, o site precisa dizer com clareza o que você faz e onde atende, abrir rápido e levar ao WhatsApp em um toque. É isso que entregamos.</p>",
-           "Jardim Oceânico, Península, Barra Olímpica, Recreio, Vargem Grande ou Jacarepaguá", ["dentix", "legatus", "serena", "terraco"],
+           "Jardim Oceânico, Península, Barra Olímpica, Vargem Grande ou Jacarepaguá", ["dentix", "legatus", "serena", "terraco"],
            "RJ",
-           "<p>Na Barra da Tijuca e no Recreio atendemos principalmente profissionais liberais e empresas de serviço. Para o restante da cidade, veja a página de <a href=\"/br/criacao-de-sites-rio-de-janeiro\">criação de sites no Rio de Janeiro</a>.</p>" + SETORES
-           + formato("Consultórios e profissionais que atendem em um único endereço na Barra costumam resolver com um site de uma página. Clínicas com várias especialidades e empresas com unidades na Barra e no Recreio ganham com uma página por serviço ou por unidade, cada uma com o seu endereço e o seu mapa."),
-           [("Vocês atendem o Recreio, as Vargens e Jacarepaguá?", "Sim. Atendemos a Barra da Tijuca, o Recreio, Vargem Grande, Vargem Pequena, Jacarepaguá e toda a Zona Oeste do Rio, sempre online."),
+           "<p>Na Barra da Tijuca e em Jacarepaguá atendemos principalmente profissionais liberais e empresas de serviço. Para o restante da cidade, veja a página de <a href=\"/br/criacao-de-sites-rio-de-janeiro\">criação de sites no Rio de Janeiro</a>.</p>" + SETORES
+           + formato("Consultórios e profissionais que atendem em um único endereço na Barra costumam resolver com um site de uma página. Clínicas com várias especialidades e empresas com unidades na Barra e em Jacarepaguá ganham com uma página por serviço ou por unidade, cada uma com o seu endereço e o seu mapa."),
+           [("Vocês atendem Jacarepaguá e o resto da Zona Oeste?", "Sim. Atendemos a Barra da Tijuca, a Barra Olímpica, Jacarepaguá, Vargem Grande, Vargem Pequena e toda a Zona Oeste do Rio, sempre online. E, como o atendimento é online, atendemos empresas de todo o Brasil."),
             ("Atendo em um centro empresarial na Barra. O que o site precisa mostrar?", "O nome do edifício ou do centro médico, o bloco e a sala, como chegar e onde estacionar, o horário e o mapa. Essas informações precisam ser iguais no site e no Perfil da Empresa no Google, para o cliente não se perder e para o Google confiar no endereço."),
-            ("Atendo na Barra e no Recreio. Preciso de duas páginas?", "Se são dois endereços, sim: uma página para cada unidade, com o seu mapa e o seu horário, dentro do mesmo site. Se é um endereço só e você atende clientes dos dois bairros, uma página bem escrita, que cite os dois, costuma bastar.")],
+            ("Atendo na Barra e em Jacarepaguá. Preciso de duas páginas?", "Se são dois endereços, sim: uma página para cada unidade, com o seu mapa e o seu horário, dentro do mesmo site. Se é um endereço só e você atende clientes dos dois bairros, uma página bem escrita, que cite os dois, costuma bastar.")],
            titulo="Criação de Sites na Barra da Tijuca (RJ) | Meta Designer", tipo_area="Place",
-           descricao="Criação de sites na Barra da Tijuca, no Recreio e em Jacarepaguá: design exclusivo, rápido no celular e pronto para o Google. Orçamento no WhatsApp.",
-           unico=sec("Barra, Recreio e Jacarepaguá: <em>o que muda no site</em>",
+           descricao="Criação de sites na Barra da Tijuca, em Jacarepaguá e na Zona Oeste do Rio: design exclusivo, rápido no celular e pronto para o Google. Orçamento no WhatsApp.",
+           unico=sec("Barra, Jacarepaguá e Vargens: <em>o que muda no site</em>",
                      "<p>A região é grande e o cliente raramente atravessa a Barra inteira por um serviço que encontra mais perto. Por isso o site precisa deixar claro em qual ponto você está e quais bairros atende.</p>"
                      "<ul class=\"lista-check\">"
                      "<li><strong>Jardim Oceânico e Península</strong>: consultórios, clínicas e serviços para quem mora ali perto. Destaque o endereço e o acesso, inclusive pelo metrô.</li>"
                      "<li><strong>Avenida das Américas e Barra Olímpica</strong>: centros empresariais, centros médicos e shoppings. O site precisa indicar o edifício, o bloco e a sala, e como chegar.</li>"
-                     "<li><strong>Recreio e Vargens</strong>: serviços de bairro, academias, escolas e prestadores que atendem em casa ou no condomínio. Aqui funciona bem listar as regiões atendidas e deixar o WhatsApp em destaque.</li>"
+                     "<li><strong>Vargem Grande e Vargem Pequena</strong>: serviços de bairro, academias, escolas e prestadores que atendem em casa ou no condomínio. Aqui funciona bem listar as regiões atendidas e deixar o WhatsApp em destaque.</li>"
                      "<li><strong>Jacarepaguá</strong> (Freguesia, Taquara, Pechincha): comércio e clínicas de bairro, com cliente que pesquisa pelo nome do sub-bairro.</li>"
                      "</ul>"
                      "<h3>Imobiliárias e corretores da região</h3>"
-                     "<p>Para quem trabalha com imóveis na Barra e no Recreio, o site pode ter uma página por lançamento ou por empreendimento, com fotos, planta e contato direto pelo WhatsApp, em vez de mandar o cliente para um portal onde estão também os concorrentes.</p>")),
+                     "<p>Para quem trabalha com imóveis na Barra e na Zona Oeste, o site pode ter uma página por lançamento ou por empreendimento, com fotos, planta e contato direto pelo WhatsApp, em vez de mandar o cliente para um portal onde estão também os concorrentes.</p>")),
     cidade("/br/criacao-de-sites-niteroi", "Niterói", "em", "Rio de Janeiro",
            "A Meta Designer cria sites profissionais para empresas de Niterói, São Gonçalo e Maricá: design exclusivo com animações, rápido no celular e pronto para o Google e para o ChatGPT. Estúdio do Rio de Janeiro, com orçamento sem compromisso pelo WhatsApp.",
            "<p>Niterói tem um mercado de serviços forte, com muita clínica, consultório e escritório em Icaraí e no Centro, e uma clientela que compara antes de escolher. Quem procura “dentista em Icaraí” ou “advogado em Niterói” decide pelos primeiros resultados e pela confiança que o site passa.</p>"
@@ -447,13 +444,23 @@ P_LEGAL = [
 ]
 
 
+P404 = dict(caminho="/404", tipo="404", migalha="Página não encontrada", titulo="Página não encontrada | Meta Designer",
+            descricao="O endereço que você procurou não existe ou mudou de lugar.", robots="noindex, follow",
+            corpo='<p class="etiqueta">Erro 404</p><h1>Esta página <em>saiu da rota.</em></h1>'
+                  '<p class="resumo">O endereço que você procurou não existe ou mudou de lugar. A meta continua no mesmo lugar.</p>'
+                  '<div class="botoes"><a class="btn-wa" href="/">Ir para a página principal</a>'
+                  '<a class="btn-borda" href="/pt" hreflang="pt-PT" lang="pt-PT">Portugal</a>'
+                  '<a class="btn-borda" href="/en" hreflang="en" lang="en">English</a></div>')
+
+
 def main():
-    (SITE / "br").mkdir(exist_ok=True)
+    import moldura
     for p in P_BR + P_LEGAL:
-        destino = SITE / (p["caminho"].strip("/") + ".html")
+        destino = SITE / (moldura.caminho(p["caminho"], "br").strip("/") + ".html")
         destino.write_text(pagina(p), encoding="utf-8")
         print("ok", destino.relative_to(SITE))
-    pt.escrever_sitemap()
+    (SITE / "404.html").write_text(pt.montar(BR, P404, DOMINIO + "/404", "{}", "", ""), encoding="utf-8")
+    print("ok 404.html")
 
 
 if __name__ == "__main__":

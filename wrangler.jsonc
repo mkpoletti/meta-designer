@@ -10,7 +10,7 @@
     "directory": ".",
     "binding": "ASSETS",
     "not_found_handling": "404-page",
-    // Só /api/* e a raiz (escolha de idioma) passam pelo código; tudo o resto vai direto aos ficheiros (mais rápido e grátis)
-    "run_worker_first": ["/api/*", "/", "/index.html"]
+    // Só /api/*, a raiz (idioma) e os endereços antigos (redireções 301) passam pelo código; tudo o resto vai direto aos ficheiros (mais rápido e grátis)
+    "run_worker_first": ["/api/*", "/", "/index.html", "/br", "/br/*", "/br1", "/pt1", "/criacao-de-sites-*", "/sites-para-clinicas*", "/sites-para-imobiliarias", "/sites-para-restaurantes", "/sites-para-alojamento-local", "/quanto-custa-um-site", "/aparecer-no-chatgpt"]
   }
 }

@@ -1,7 +1,7 @@
 # Meta Designer · gera as páginas de SEO (serviços por setor, cidades e guias)
 # Uso (na pasta site/):  python -I ferramentas/gerar_paginas.py
 # Depois: rever, atualizar sitemap.xml (é feito aqui) e publicar com git push.
-import html
+import html, os, re
 import json
 from datetime import date
 from pathlib import Path
@@ -183,35 +183,47 @@ def migalhas(c, p):
 
 
 def montar(c, p, url, ld, chamada_html, relacionados_html, alternativos=""):
-    """Página completa no visual novo. p["tipo"]: servico | guia | legal | 404."""
+    """Página completa na moldura do site novo (ver moldura.py). p["tipo"]: servico | guia | legal | 404."""
+    import moldura
+    v = moldura.versao(c["lang"])
+    r = lambda t: moldura.realinhar(t, v)
+    url_novo = DOMINIO + moldura.caminho(url[len(DOMINIO):] or "/", v)
+    if p["tipo"] == "legal":
+        chave = "privacidade" if "privacidade" in url else "termos"
+        alternativos = moldura.alternativos_legais(chave).replace(f'\n<link rel="alternate" hreflang="{c["lang"]}" href="{url_novo}">', "")
     if p["tipo"] in ("legal", "404"):
-        corpo = f'''<main id="conteudo">
-<div class="bloco bloco--legal">{migalhas(c, p) if p["tipo"] == "legal" else ""}<div class="cartao legal">{p["corpo"]}</div></div>
-</main>'''
+        abertura = f'''<section class="pg-abertura pg-curta">
+  {migalhas(c, p) if p["tipo"] == "legal" else ""}
+  {"<h1>" + p["migalha"] + "</h1>" if p["tipo"] == "legal" else ""}
+</section>'''
+        corpo = f'<section class="bloco"><div class="cartao legal">{p["corpo"]}</div></section>'
+        if p["tipo"] == "404":
+            abertura = f'<section class="pg-abertura pg-curta">{p["corpo"]}</section>'
+            corpo = ""
+        conteudo = {"corpo": r(corpo)}
     else:
-        corpo = f'''<main id="conteudo">
-<section class="abertura">
+        abertura = f'''<section class="pg-abertura">
   {migalhas(c, p)}
   <p class="etiqueta">{p["etiqueta"]}</p>
   <h1>{p["h1"]}</h1>
   <p class="resumo">{p["resumo"]}</p>
   <div class="botoes"><a class="btn-wa" href="{c["whats"]}" target="_blank" rel="noopener">{SVG_WA}{p.get("cta", c["cta"])}</a><a class="btn-borda" href="{c["inicio"]}#portfolio">{c["ver_projetos"]}</a></div>
-</section>
-{p["corpo"]}
-<section class="bloco" id="perguntas"><div class="cartao"><h2>{p.get("faq_titulo", "Perguntas <em>frequentes</em>")}</h2>{faq_html(p["faq"])}</div></section>
-{chamada_html}
-{relacionados_html}
-</main>'''
-    return cabeca(c, p, url, ld, alternativos) + topo(c) + "\n" + corpo + "\n" + rodape(c, p["caminho"]) + "\n</body>\n</html>\n"
+</section>'''
+        corpo = (p["corpo"] + f'\n<section class="bloco" id="perguntas"><div class="cartao"><h2>{p.get("faq_titulo", "Perguntas <em>frequentes</em>")}</h2>{faq_html(p["faq"])}</div></section>'
+                 + "\n" + relacionados_html)
+        conteudo = {"corpo": r(corpo), "chamada": r(chamada_html)}
+    robots = p.get("robots", "index, follow, max-image-preview:large")
+    ver = moldura.pub.hash_versao(os.path.join(moldura.pub.RAIZ, moldura.pub.VERSOES[v]["src"]))
+    h = moldura.envolver(v, p["titulo"], p["descricao"], robots, url_novo, r(ld), conteudo, r(abertura), ver, alternativos)
+    if p["tipo"] == "404":
+        h = re.sub(r'<link rel="(canonical|alternate)"[^>]*>\n?', "", h)
+    return h
 
 
 def chamada(titulo, texto):
-    return f'''<section class="chamada">
-  <h2>{titulo}</h2>
-  <p>{texto}</p>
-  <div class="botoes"><a class="btn-wa" href="{WHATS}" target="_blank" rel="noopener">{SVG_WA}Falar no WhatsApp</a><a class="btn-borda" href="/#contacto">Pedir conversa grátis</a></div>
-  <p class="nota">Sites desde 300€. Pagas 20% para começar e 80% só depois de aprovares o site.</p>
-</section>'''
+    import moldura
+    return moldura.chamada_final(titulo, texto, f'<a class="btn-wa" href="{WHATS}" target="_blank" rel="noopener">{SVG_WA}Falar no WhatsApp</a>',
+                                 "Diagnóstico grátis de 15 minutos. Pagas 20% para começar e 80% só depois de aprovares o site.")
 
 
 def relacionados(atual):
@@ -235,9 +247,7 @@ def pagina(p):
     if p["tipo"] == "servico":
         grafo.append({"@type": "Service", "@id": url + "#servico", "name": p["servico"], "serviceType": "Criação de sites",
                       "url": url, "provider": {"@id": DOMINIO + "/#organizacao"},
-                      "areaServed": p.get("area", {"@type": "Country", "name": "Portugal"}),
-                      "offers": {"@type": "Offer", "priceCurrency": "EUR", "price": 300,
-                                 "priceSpecification": {"@type": "PriceSpecification", "minPrice": 300, "priceCurrency": "EUR"}}})
+                      "areaServed": p.get("area", {"@type": "Country", "name": "Portugal"})})
     else:
         grafo.append({"@type": "Article", "@id": url + "#artigo", "headline": p["h1_texto"], "description": p["descricao"],
                       "inLanguage": "pt-PT", "datePublished": HOJE, "dateModified": HOJE,
@@ -270,11 +280,11 @@ P.append(dict(
     caminho="/criacao-de-sites-lisboa", tipo="servico", migalha="Criação de sites em Lisboa",
     servico="Criação de sites em Lisboa",
     area={"@type": "City", "name": "Lisboa", "containedInPlace": {"@type": "Country", "name": "Portugal"}},
-    titulo="Criação de Sites em Lisboa desde 300€ | Meta Designer",
-    descricao="Criação de sites profissionais para negócios em Lisboa: design exclusivo com animações, perfeito no telemóvel e pronto para o Google e para o ChatGPT. Desde 300€.",
+    titulo="Criação de Sites em Lisboa · Design Exclusivo | Meta Designer",
+    descricao="Criação de sites profissionais para negócios em Lisboa: design exclusivo com animações, perfeito no telemóvel e pronto para o Google e para o ChatGPT. Diagnóstico grátis.",
     etiqueta="Web design · Lisboa", h1_texto="Criação de sites em Lisboa",
     h1="Criação de sites <em>em Lisboa</em>",
-    resumo="A Meta Designer cria sites profissionais para negócios de Lisboa e da Grande Lisboa: design exclusivo com animações, rápido no telemóvel e preparado para aparecer no Google e nas respostas do ChatGPT. Sites desde 300€, com atendimento 100% online em português.",
+    resumo="A Meta Designer cria sites profissionais para negócios de Lisboa e da Grande Lisboa: design exclusivo com animações, rápido no telemóvel e preparado para aparecer no Google e nas respostas do ChatGPT. Atendimento 100% online em português, com diagnóstico grátis de 15 minutos.",
     corpo=sec("Um site feito para <em>competir em Lisboa</em>",
               "<p>Em Lisboa, quase todas as áreas têm dezenas de negócios a disputar a mesma pesquisa: clínicas, restaurantes, imobiliárias, advogados, estúdios. Quem aparece primeiro e transmite mais confiança nos primeiros segundos fica com o contacto.</p>"
               "<p>Por isso cada site que criamos começa pelo que o cliente procura (o serviço, o bairro, a urgência) e só depois passa para o design. O resultado é um site que impressiona, mas que também responde de forma clara a quem pesquisa “perto de mim” no telemóvel.</p>"
@@ -283,7 +293,7 @@ P.append(dict(
           + sec("O que vem <em>incluído</em>", INCLUIDO)
           + sec("Projetos <em>com ligação a Lisboa</em>", "<p>Alguns trabalhos do nosso portfólio. Os projetos conceito estão identificados como tal.</p>" + projetos(["seo", "nacar", "dentix", "legatus"])),
     faq=[
-        ("Quanto custa criar um site em Lisboa?", "Os sites da Meta Designer começam nos 300€. O valor final depende do número de páginas e das funcionalidades. Numa conversa grátis de 15 minutos dizemos-te quanto custa o teu, antes de avançares."),
+        ("Quanto custa criar um site em Lisboa?", "O valor depende do número de páginas e das funcionalidades de que precisas. Num diagnóstico grátis de 15 minutos dizemos-te quanto custa o teu, antes de avançares."),
         ("Têm escritório em Lisboa?", "Não. A Meta Designer é um estúdio brasileiro que trabalha 100% online para negócios em Portugal, em português de Portugal, por videochamada, WhatsApp e e-mail."),
         ("Quanto tempo demora a ficar online?", "Um site de uma página fica online em 2 a 5 dias úteis depois de recebermos os conteúdos. Sites maiores dependem do tamanho e da estrutura."),
         ("O site vai aparecer no Google?", "O site sai preparado para competir: estrutura, velocidade, textos e dados estruturados otimizados, e ligação ao Google Maps. Ninguém pode garantir o 1.º lugar, mas o teu site entra na corrida com a base certa."),
@@ -296,11 +306,11 @@ P.append(dict(
     caminho="/criacao-de-sites-porto", tipo="servico", migalha="Criação de sites no Porto",
     servico="Criação de sites no Porto",
     area={"@type": "City", "name": "Porto", "containedInPlace": {"@type": "Country", "name": "Portugal"}},
-    titulo="Criação de Sites no Porto desde 300€ | Meta Designer",
-    descricao="Criação de sites profissionais para negócios do Porto: design com animações, rápido no telemóvel e pronto para o Google e para a IA. Desde 300€, atendimento online.",
+    titulo="Criação de Sites no Porto · Design Exclusivo | Meta Designer",
+    descricao="Criação de sites profissionais para negócios do Porto: design com animações, rápido no telemóvel e pronto para o Google e para a IA. Atendimento online e diagnóstico grátis.",
     etiqueta="Web design · Porto", h1_texto="Criação de sites no Porto",
     h1="Criação de sites <em>no Porto</em>",
-    resumo="Sites profissionais para negócios do Porto e do Grande Porto, de Matosinhos a Gaia: design exclusivo com animações, perfeito no telemóvel e preparado para o Google e para os buscadores de IA. Desde 300€, com atendimento 100% online.",
+    resumo="Sites profissionais para negócios do Porto e do Grande Porto, de Matosinhos a Gaia: design exclusivo com animações, perfeito no telemóvel e preparado para o Google e para os buscadores de IA. Atendimento 100% online e diagnóstico grátis de 15 minutos.",
     corpo=sec("Um site à altura <em>do teu negócio</em>",
               "<p>O Porto tem cada vez mais negócios que vivem da pesquisa online: clínicas, imobiliárias, restaurantes, alojamento local, serviços para empresas. Um site lento ou desatualizado faz o cliente voltar à pesquisa e escolher o vizinho.</p>"
               "<p>Desenhamos cada site do zero para a tua marca e escrevemos os textos a pensar em quem pesquisa no Porto: o serviço, a zona e as dúvidas que aparecem antes de ligar.</p>"
@@ -309,7 +319,7 @@ P.append(dict(
           + sec("O que vem <em>incluído</em>", INCLUIDO)
           + sec("Projetos <em>do portfólio</em>", "<p>A Residência Nevogilde é um projeto conceito para o mercado imobiliário do Porto.</p>" + projetos(["nevogilde", "terraco", "cdt", "gaspar"])),
     faq=[
-        ("Quanto custa um site no Porto?", "Os sites começam nos 300€. O preço final depende das páginas e funcionalidades de que precisas, e dizemos-te o valor exato numa conversa grátis de 15 minutos."),
+        ("Quanto custa um site no Porto?", "Depende do número de páginas e das funcionalidades de que precisas. Dizemos-te o valor exato num diagnóstico grátis de 15 minutos."),
         ("Preciso de reunir presencialmente?", "Não. Trabalhamos 100% online, por videochamada, WhatsApp e e-mail, em português de Portugal."),
         ("Posso editar o site depois?", "Sim. Mostramos-te como, em 15 minutos."),
         ("Emitem fatura?", "Sim. Explicamos como funciona a faturação na conversa grátis, antes de avançares."),
@@ -322,10 +332,10 @@ P.append(dict(
     caminho="/sites-para-clinicas-dentarias", tipo="servico", migalha="Sites para clínicas dentárias",
     servico="Criação de sites para clínicas dentárias",
     titulo="Sites para Clínicas Dentárias e Dentistas | Meta Designer",
-    descricao="Criação de sites para clínicas dentárias e dentistas em Portugal: marcação por WhatsApp, especialidades explicadas, pronto para o Google e o ChatGPT. Desde 300€.",
+    descricao="Criação de sites para clínicas dentárias e dentistas em Portugal: marcação por WhatsApp, especialidades explicadas, pronto para o Google e o ChatGPT. Diagnóstico grátis.",
     etiqueta="Medicina dentária", h1_texto="Sites para clínicas dentárias",
     h1="Sites para <em>clínicas dentárias</em>",
-    resumo="Criamos sites para clínicas dentárias, implantologia e reabilitação oral em Portugal: transmitem confiança logo no primeiro ecrã, explicam cada tratamento com clareza e levam o paciente a marcar consulta pelo WhatsApp ou formulário. Desde 300€.",
+    resumo="Criamos sites para clínicas dentárias, implantologia e reabilitação oral em Portugal: transmitem confiança logo no primeiro ecrã, explicam cada tratamento com clareza e levam o paciente a marcar consulta pelo WhatsApp ou formulário.",
     corpo=sec("O que um paciente procura <em>antes de marcar</em>",
               "<p>Quem procura um dentista quer resolver três dúvidas depressa: se a clínica trata o seu caso, se é de confiança e como marcar. O site tem de responder às três no telemóvel, em segundos.</p>"
               "<ul class=\"lista-check\">"
@@ -339,7 +349,7 @@ P.append(dict(
           + sec("Como <em>trabalhamos</em>", PROCESSO)
           + sec("O que vem <em>incluído</em>", INCLUIDO),
     faq=[
-        ("Quanto custa um site para uma clínica dentária?", "Desde 300€. Uma clínica com várias especialidades costuma precisar de mais páginas; numa conversa grátis de 15 minutos dizemos-te o valor exato."),
+        ("Quanto custa um site para uma clínica dentária?", "Depende do número de páginas e das funcionalidades. Uma clínica com várias especialidades costuma precisar de mais páginas; num diagnóstico grátis de 15 minutos dizemos-te o valor exato."),
         ("O site permite marcar consultas?", "Sim. Incluímos WhatsApp e formulário em todas as secções. Se já usas um software de marcação online, podemos ligar o botão de marcação a esse sistema."),
         ("Posso mostrar casos antes e depois?", "Podes, desde que tenhas autorização dos pacientes e respeites as regras da Ordem dos Médicos Dentistas sobre publicidade. Ajudamos-te a apresentar os casos de forma cuidada."),
         ("O site aparece quando alguém pesquisa “dentista perto de mim”?", "Preparamos o site para a pesquisa local: textos com a tua zona, dados estruturados e ligação ao Google Maps. A posição depende também do teu perfil no Google e das avaliações dos pacientes."),
@@ -352,10 +362,10 @@ P.append(dict(
     caminho="/sites-para-advogados", tipo="servico", migalha="Sites para advogados",
     servico="Criação de sites para advogados e escritórios de advocacia",
     titulo="Sites para Advogados e Escritórios | Meta Designer",
-    descricao="Criação de sites para advogados e sociedades de advogados em Portugal: sóbrios, credíveis, com áreas de prática claras e prontos para o Google e a IA. Desde 300€.",
+    descricao="Criação de sites para advogados e sociedades de advogados em Portugal: sóbrios, credíveis, com áreas de prática claras e prontos para o Google e a IA. Diagnóstico grátis.",
     etiqueta="Advocacia", h1_texto="Sites para advogados",
     h1="Sites para <em>advogados</em>",
-    resumo="Criamos sites para advogados e sociedades de advogados em Portugal: sóbrios e credíveis, com as áreas de prática bem explicadas e um contacto simples e discreto. Prontos para o Google e para os buscadores de IA, desde 300€.",
+    resumo="Criamos sites para advogados e sociedades de advogados em Portugal: sóbrios e credíveis, com as áreas de prática bem explicadas e um contacto simples e discreto. Prontos para o Google e para os buscadores de IA.",
     corpo=sec("Credibilidade <em>antes do primeiro contacto</em>",
               "<p>Quem procura um advogado está muitas vezes preocupado e com pressa. O site tem de transmitir seriedade, mostrar experiência e explicar em linguagem simples como podes ajudar.</p>"
               "<ul class=\"lista-check\">"
@@ -369,7 +379,7 @@ P.append(dict(
           + sec("Como <em>trabalhamos</em>", PROCESSO)
           + sec("O que vem <em>incluído</em>", INCLUIDO),
     faq=[
-        ("Quanto custa um site para um escritório de advogados?", "Desde 300€. Escritórios com várias áreas de prática e advogados costumam precisar de mais páginas; dizemos-te o valor exato numa conversa grátis de 15 minutos."),
+        ("Quanto custa um site para um escritório de advogados?", "Depende do número de páginas e das funcionalidades. Escritórios com várias áreas de prática e advogados costumam precisar de mais páginas; dizemos-te o valor exato num diagnóstico grátis de 15 minutos."),
         ("Os textos respeitam as regras da Ordem dos Advogados?", "Sim. Escrevemos textos informativos e sóbrios, sem promessas de resultados nem comparações. A revisão final do conteúdo é sempre tua."),
         ("Posso ter um blog com artigos jurídicos?", "Sim. Artigos que respondem a dúvidas comuns são uma das melhores formas de aparecer no Google e nas respostas da IA."),
         ("O site está preparado para o RGPD?", "Sim. Incluímos política de privacidade, gestão de cookies e formulários com consentimento."),
@@ -382,10 +392,10 @@ P.append(dict(
     caminho="/sites-para-imobiliarias", tipo="servico", migalha="Sites para imobiliárias",
     servico="Criação de sites para imobiliárias e empreendimentos",
     titulo="Sites para Imobiliárias e Empreendimentos | Meta Designer",
-    descricao="Criação de sites para imobiliárias, consultores e empreendimentos em Portugal: imagens de grande impacto, plantas, galeria e contacto rápido. Desde 300€.",
+    descricao="Criação de sites para imobiliárias, consultores e empreendimentos em Portugal: imagens de grande impacto, plantas, galeria e contacto rápido. Diagnóstico grátis.",
     etiqueta="Imobiliário", h1_texto="Sites para imobiliárias",
     h1="Sites para <em>imobiliárias</em>",
-    resumo="Criamos sites para imobiliárias, consultores e empreendimentos em Portugal, com imagens de grande impacto, animações de cinema e um caminho curto até ao pedido de visita. Prontos para o Google e para a IA, desde 300€.",
+    resumo="Criamos sites para imobiliárias, consultores e empreendimentos em Portugal, com imagens de grande impacto, animações de cinema e um caminho curto até ao pedido de visita. Prontos para o Google e para a IA.",
     corpo=sec("Vender <em>o espaço antes da visita</em>",
               "<p>No imobiliário, o site é a primeira visita ao imóvel. Fotografia, vídeo e animação têm de mostrar a luz, a vista e os acabamentos, e o pedido de informação tem de estar sempre à mão.</p>"
               "<ul class=\"lista-check\">"
@@ -398,7 +408,7 @@ P.append(dict(
           + sec("Como <em>trabalhamos</em>", PROCESSO)
           + sec("O que vem <em>incluído</em>", INCLUIDO),
     faq=[
-        ("Quanto custa um site para um empreendimento imobiliário?", "Desde 300€ para uma página de apresentação. Sites com vários imóveis ou integração com portais têm outro valor; dizemos-te qual numa conversa grátis."),
+        ("Quanto custa um site para um empreendimento imobiliário?", "Depende do número de páginas e das funcionalidades: uma página de apresentação é a opção mais simples, e sites com vários imóveis ou integração com portais exigem mais trabalho. Dizemos-te o valor numa conversa grátis de 15 minutos."),
         ("Posso ligar o site ao meu software de imóveis ou aos portais?", "Depende do software. Avaliamos contigo na conversa inicial se a integração é possível e qual o custo."),
         ("O site pode ter versão em inglês?", "Sim, quando o público inclui compradores estrangeiros."),
         ("Quanto tempo demora?", "Uma página de empreendimento fica online em 2 a 5 dias úteis depois de recebermos as imagens e os textos."),
@@ -410,15 +420,17 @@ P.append(dict(
 P.append(dict(
     caminho="/quanto-custa-um-site", tipo="guia", migalha="Quanto custa um site",
     titulo="Quanto Custa um Site em Portugal (2026) | Meta Designer",
-    descricao="Quanto custa um site profissional em Portugal: o que entra no preço, valores de referência por tipo de site, custos anuais (domínio, alojamento) e como evitar surpresas.",
+    descricao="Quanto custa um site profissional em Portugal: o que faz variar o preço (páginas, funcionalidades, loja online, conteúdos, línguas), custos anuais e como evitar surpresas.",
     etiqueta="Guia · Preços", h1_texto="Quanto custa um site em Portugal?",
     h1="Quanto custa <em>um site em Portugal?</em>",
-    resumo="Depende do que o site tem de fazer. Uma página de apresentação simples custa muito menos do que uma loja online ou um site com dezenas de páginas. Neste guia explicamos o que entra no preço, os custos anuais que muitas vezes ficam esquecidos e quanto custa um site na Meta Designer (desde 300€).",
+    resumo="Depende do que o site tem de fazer. Uma página de apresentação simples custa muito menos do que uma loja online ou um site com dezenas de páginas. Neste guia explicamos o que faz variar o preço, os custos anuais que muitas vezes ficam esquecidos e como chegamos ao valor de um site na Meta Designer.",
     corpo=sec("O que <em>entra no preço</em> de um site",
               "<table class=\"tabela\"><thead><tr><th>Componente</th><th>O que é</th><th>Pesa no preço?</th></tr></thead><tbody>"
               "<tr><td>Número de páginas</td><td>Uma página única (landing page) ou várias páginas (serviços, sobre, blog, contactos).</td><td>Muito</td></tr>"
               "<tr><td>Design</td><td>Modelo pronto ou design exclusivo, com ou sem animações.</td><td>Muito</td></tr>"
-              "<tr><td>Funcionalidades</td><td>Loja online, marcações, área de cliente, várias línguas, integrações.</td><td>Muito</td></tr>"
+              "<tr><td>Funcionalidades</td><td>Marcações, área de cliente, formulários avançados, integrações com outros sistemas.</td><td>Muito</td></tr>"
+              "<tr><td>Loja online</td><td>Catálogo de produtos, pagamentos, envios e gestão de encomendas.</td><td>Muito</td></tr>"
+              "<tr><td>Línguas</td><td>Cada língua extra (inglês, francês, espanhol) é mais uma versão de todas as páginas.</td><td>Médio</td></tr>"
               "<tr><td>Textos e imagens</td><td>Se és tu a fornecer ou se a agência escreve e trata as imagens.</td><td>Médio</td></tr>"
               "<tr><td>SEO</td><td>Preparação para o Google: estrutura, velocidade, dados estruturados.</td><td>Médio</td></tr>"
               "<tr><td>Domínio e alojamento</td><td>O endereço (.pt, .com) e o servidor onde o site vive. Pagam-se todos os anos.</td><td>Baixo, mas recorrente</td></tr>"
@@ -427,13 +439,14 @@ P.append(dict(
                 "<p>Além do valor do projeto, um site tem custos anuais: o domínio, o alojamento e, se houver, licenças de plugins ou de software de marcações. Antes de fechar qualquer orçamento, pergunta sempre:</p>"
                 "<ul class=\"lista-check\"><li><strong>O domínio fica em meu nome?</strong> Deve ficar.</li><li><strong>Quanto custa o alojamento por ano</strong> e quem o renova?</li><li><strong>Consigo editar o site sozinho</strong> ou cada alteração é paga?</li><li><strong>O site é meu</strong> se mudar de agência?</li></ul>")
           + sec("Quanto custa <em>na Meta Designer</em>",
-                "<p>Os nossos sites começam nos <strong>300€</strong>, com design exclusivo, animações, versão para telemóvel, SEO e preparação para a IA incluídos. O valor final depende do número de páginas e das funcionalidades.</p>"
+                "<p>Não temos tabela fechada, porque cada negócio precisa de coisas diferentes. O valor depende do número de páginas e das funcionalidades: se tem loja online, quantas línguas, se escrevemos nós os textos ou se já os tens. Em todos os casos, design exclusivo, animações, versão para telemóvel, SEO e preparação para a IA vêm incluídos.</p>"
+                "<p>Num <strong>diagnóstico grátis de 15 minutos</strong> percebemos o que precisas e dizemos-te o valor exato, por escrito, antes de avançares.</p>"
                 "<p>Pagas só 20% para começar. Os restantes 80% só depois de aprovares a última fase, com o site pronto. Domínio e alojamento dependem do plano que escolheres e explicamos tudo antes de avançares.</p>"
                 "<div class=\"botoes\"><a class=\"btn-borda\" href=\"/#contacto\">Saber quanto custa o meu</a></div>")
           + sec("Barato <em>pode sair caro?</em>",
                 "<p>Um site muito barato pode sair caro se for lento, se não aparecer no Google ou se ficar preso a uma plataforma que não controlas. O preço certo é o de um site que traz contactos e que é teu. Compara sempre o que está incluído, não só o valor.</p>"),
     faq=[
-        ("Quanto custa um site simples em Portugal?", "Uma página de apresentação simples é a opção mais económica. Na Meta Designer começa nos 300€, com design exclusivo, versão para telemóvel e SEO incluídos."),
+        ("Quanto custa um site simples em Portugal?", "Uma página de apresentação simples é a opção mais económica, porque tem menos conteúdo e menos funcionalidades. Na Meta Designer inclui sempre design exclusivo, versão para telemóvel e SEO, e dizemos-te o valor exato num diagnóstico grátis de 15 minutos."),
         ("O domínio e o alojamento estão incluídos?", "Depende do plano. Explicamos-te tudo na conversa grátis de 15 minutos, antes de avançares."),
         ("Tenho de pagar tudo no início?", "Na Meta Designer pagas 20% para começar e 80% só depois de aprovares o site pronto."),
         ("Quanto custa manter um site por ano?", "Os custos anuais fixos são o domínio e o alojamento. Alterações de conteúdo podes fazer tu, depois de uma formação de 15 minutos."),
@@ -483,7 +496,7 @@ P.append(dict(
 
 
 FAQ_CIDADE = lambda cidade: [
-    (f"Quanto custa criar um site em {cidade}?", "Os sites da Meta Designer começam nos 300€. O valor final depende do número de páginas e das funcionalidades, e dizemos-te o preço exato numa conversa grátis de 15 minutos."),
+    (f"Quanto custa criar um site em {cidade}?", "O valor depende do número de páginas e das funcionalidades de que precisas. Dizemos-te o preço exato num diagnóstico grátis de 15 minutos, antes de avançares."),
     ("Preciso de reunir presencialmente?", "Não. A Meta Designer é um estúdio brasileiro que trabalha 100% online para negócios em Portugal, em português de Portugal, por videochamada, WhatsApp e e-mail."),
     ("Quanto tempo demora?", "Um site de uma página fica online em 2 a 5 dias úteis depois de recebermos os conteúdos. Sites maiores dependem do tamanho e da estrutura."),
     ("O site aparece no Google Maps?", "Ligamos o site ao teu perfil do Google Maps e indicamos a tua zona de atuação nos textos e nos dados estruturados. A posição no mapa depende também do teu perfil e das avaliações."),
@@ -495,8 +508,8 @@ def cidade(caminho, nome, prep, regiao, intro, contexto, zonas, proj, nota_proj=
         caminho=caminho, tipo="servico", migalha=f"Criação de sites {prep} {nome}",
         servico=f"Criação de sites {prep} {nome}",
         area={"@type": "AdministrativeArea" if regiao else "City", "name": nome, "containedInPlace": {"@type": "Country", "name": "Portugal"}},
-        titulo=f"Criação de Sites {prep} {nome} desde 300€ | Meta Designer",
-        descricao=f"Criação de sites profissionais para negócios {prep} {nome}: design com animações, rápido no telemóvel e pronto para o Google e para a IA. Desde 300€, atendimento online.",
+        titulo=f"Criação de Sites {prep} {nome} · Design Exclusivo | Meta Designer",
+        descricao=f"Criação de sites profissionais para negócios {prep} {nome}: design com animações, rápido no telemóvel e pronto para o Google e para a IA. Atendimento online e diagnóstico grátis.",
         etiqueta=f"Web design · {nome}", h1_texto=f"Criação de sites {prep} {nome}",
         h1=f"Criação de sites <em>{prep} {nome}</em>",
         resumo=intro,
@@ -512,22 +525,22 @@ def cidade(caminho, nome, prep, regiao, intro, contexto, zonas, proj, nota_proj=
 
 
 P.append(cidade("/criacao-de-sites-braga", "Braga", "em", False,
-    "Sites profissionais para negócios de Braga e do Minho, de Guimarães a Barcelos: design exclusivo com animações, perfeito no telemóvel e preparado para o Google e para os buscadores de IA. Desde 300€, com atendimento 100% online.",
+    "Sites profissionais para negócios de Braga e do Minho, de Guimarães a Barcelos: design exclusivo com animações, perfeito no telemóvel e preparado para o Google e para os buscadores de IA. Atendimento 100% online, com diagnóstico grátis de 15 minutos.",
     "<p>Braga é uma das cidades mais jovens do país, com uma universidade forte, uma indústria tecnológica em crescimento e muito comércio e serviços de proximidade. É um público que pesquisa no telemóvel e decide depressa.</p><p>Um site rápido, claro e com contacto a um toque faz a diferença entre receber o pedido ou vê-lo ir para o concorrente da rua ao lado.</p>",
     "centro histórico, Maximinos, São Victor, Guimarães, Barcelos, Vila Verde", ["cdt", "gaspar", "legatus", "dentix"]))
 
 P.append(cidade("/criacao-de-sites-coimbra", "Coimbra", "em", False,
-    "Sites profissionais para negócios de Coimbra e da Região Centro: design exclusivo com animações, rápido no telemóvel e pronto para o Google e para a IA. Desde 300€, com atendimento 100% online em português.",
+    "Sites profissionais para negócios de Coimbra e da Região Centro: design exclusivo com animações, rápido no telemóvel e pronto para o Google e para a IA. Atendimento 100% online em português, com diagnóstico grátis de 15 minutos.",
     "<p>Coimbra junta saúde, ensino e turismo: clínicas e consultórios, explicações e formação, restauração e alojamento. Em todos estes setores, a primeira impressão acontece no Google, muitas vezes antes de o cliente saber o teu nome.</p><p>Por isso desenhamos o site a partir do que as pessoas pesquisam em Coimbra e das dúvidas que têm antes de ligar.</p>",
     "Baixa, Celas, Solum, Santa Clara, Figueira da Foz, Cantanhede", ["oralplus", "funchal", "gaspar", "conecta"]))
 
 P.append(cidade("/criacao-de-sites-algarve", "Algarve", "no", True,
-    "Sites profissionais para negócios do Algarve, de Faro a Lagos: design exclusivo com animações, perfeito no telemóvel, em português e em inglês quando fizer sentido, e preparado para o Google e para a IA. Desde 300€.",
+    "Sites profissionais para negócios do Algarve, de Faro a Lagos: design exclusivo com animações, perfeito no telemóvel, em português e em inglês quando fizer sentido, e preparado para o Google e para a IA. Atendimento 100% online.",
     "<p>No Algarve, grande parte dos clientes chega pela pesquisa: turistas à procura de alojamento, restaurantes e experiências, e residentes estrangeiros à procura de serviços. Um site bonito mas lento, ou só em português, perde metade dessas pessoas.</p><p>Criamos sites rápidos, com galeria de impacto, reservas e contacto por WhatsApp, e versão em inglês para o público internacional.</p>",
     "Faro, Loulé, Albufeira, Portimão, Lagos, Tavira, Vilamoura", ["conecta", "terraco", "serena", "amplify"], "A Serena é um projeto conceito."))
 
 P.append(cidade("/criacao-de-sites-madeira", "Madeira", "na", True,
-    "Sites profissionais para negócios da Madeira, do Funchal ao Porto Santo: design exclusivo com animações, rápido no telemóvel e preparado para o Google e para os buscadores de IA. Desde 300€, com atendimento 100% online.",
+    "Sites profissionais para negócios da Madeira, do Funchal ao Porto Santo: design exclusivo com animações, rápido no telemóvel e preparado para o Google e para os buscadores de IA. Atendimento 100% online, com diagnóstico grátis de 15 minutos.",
     "<p>Na Madeira, turismo, saúde e serviços vivem da pesquisa online. Quem chega à ilha procura no telemóvel, e quem vive cá compara antes de marcar.</p><p>Já temos clientes na Madeira, como a Clínica em Casa, de saúde ao domicílio no Funchal. Sabemos o que um site tem de mostrar para gerar confiança e contactos na ilha.</p>",
     "Funchal, Santa Cruz, Câmara de Lobos, Machico, Caniço, Porto Santo", ["funchal", "gaspar", "oralplus", "conecta"]))
 
@@ -535,10 +548,10 @@ P.append(dict(
     caminho="/sites-para-clinicas", tipo="servico", migalha="Sites para clínicas e saúde",
     servico="Criação de sites para clínicas, consultórios e profissionais de saúde",
     titulo="Sites para Clínicas, Fisioterapia e Saúde | Meta Designer",
-    descricao="Criação de sites para clínicas, fisioterapia, nutrição e saúde ao domicílio em Portugal: confiança, especialidades claras e marcação por WhatsApp. Desde 300€.",
+    descricao="Criação de sites para clínicas, fisioterapia, nutrição e saúde ao domicílio em Portugal: confiança, especialidades claras e marcação por WhatsApp. Diagnóstico grátis.",
     etiqueta="Saúde e bem-estar", h1_texto="Sites para clínicas e profissionais de saúde",
     h1="Sites para <em>clínicas e saúde</em>",
-    resumo="Criamos sites para clínicas, consultórios, fisioterapia, nutrição e saúde ao domicílio em Portugal: transmitem confiança, explicam cada serviço com clareza e levam o paciente a marcar pelo WhatsApp ou formulário. Desde 300€.",
+    resumo="Criamos sites para clínicas, consultórios, fisioterapia, nutrição e saúde ao domicílio em Portugal: transmitem confiança, explicam cada serviço com clareza e levam o paciente a marcar pelo WhatsApp ou formulário.",
     corpo=sec("O que um paciente <em>precisa de ver</em>",
               "<ul class=\"lista-check\">"
               "<li><strong>Serviços e especialidades</strong> explicados em linguagem simples.</li>"
@@ -552,7 +565,7 @@ P.append(dict(
           + sec("Como <em>trabalhamos</em>", PROCESSO)
           + sec("O que vem <em>incluído</em>", INCLUIDO),
     faq=[
-        ("Quanto custa um site para uma clínica?", "Desde 300€. Clínicas com várias especialidades costumam precisar de mais páginas; numa conversa grátis de 15 minutos dizemos-te o valor exato."),
+        ("Quanto custa um site para uma clínica?", "Depende do número de páginas e das funcionalidades. Clínicas com várias especialidades costumam precisar de mais páginas; num diagnóstico grátis de 15 minutos dizemos-te o valor exato."),
         ("Posso ligar o site ao meu sistema de marcações?", "Sim, se o sistema tiver ligação ou página de marcação online. Avaliamos contigo na conversa inicial."),
         ("Os dados dos pacientes ficam protegidos?", "O site usa ligação cifrada (HTTPS), formulários com consentimento e política de privacidade conforme o RGPD."),
         ("Fazem sites para saúde ao domicílio?", "Sim. A Clínica em Casa, no Funchal, é um dos nossos clientes de saúde ao domicílio."),
@@ -565,10 +578,10 @@ P.append(dict(
     caminho="/sites-para-restaurantes", tipo="servico", migalha="Sites para restaurantes",
     servico="Criação de sites para restaurantes, cafés e pastelarias",
     titulo="Sites para Restaurantes, Cafés e Pastelarias | Meta Designer",
-    descricao="Criação de sites para restaurantes em Portugal: menu sempre atualizado, reservas por WhatsApp, fotos que dão fome e presença no Google Maps. Desde 300€.",
+    descricao="Criação de sites para restaurantes em Portugal: menu sempre atualizado, reservas por WhatsApp, fotos que dão fome e presença no Google Maps. Diagnóstico grátis.",
     etiqueta="Restauração", h1_texto="Sites para restaurantes",
     h1="Sites para <em>restaurantes</em>",
-    resumo="Criamos sites para restaurantes, cafés e pastelarias em Portugal: menu fácil de atualizar, reservas por WhatsApp, fotografia que abre o apetite e ligação ao Google Maps. Desde 300€.",
+    resumo="Criamos sites para restaurantes, cafés e pastelarias em Portugal: menu fácil de atualizar, reservas por WhatsApp, fotografia que abre o apetite e ligação ao Google Maps.",
     corpo=sec("O que quem procura <em>onde comer</em> quer ver",
               "<p>Quem pesquisa um restaurante quer saber três coisas, quase sempre no telemóvel: o que se come, quanto custa e se há mesa. Tudo o resto é secundário.</p>"
               "<ul class=\"lista-check\">"
@@ -582,7 +595,7 @@ P.append(dict(
           + sec("Como <em>trabalhamos</em>", PROCESSO)
           + sec("O que vem <em>incluído</em>", INCLUIDO),
     faq=[
-        ("Quanto custa um site para um restaurante?", "Desde 300€ para uma página com menu, galeria, horários e reservas. Dizemos-te o valor exato numa conversa grátis de 15 minutos."),
+        ("Quanto custa um site para um restaurante?", "Depende do número de páginas e das funcionalidades. Uma página com menu, galeria, horários e reservas é a opção mais simples; dizemos-te o valor exato num diagnóstico grátis de 15 minutos."),
         ("Consigo atualizar o menu sozinho?", "Sim. Mostramos-te como, em 15 minutos."),
         ("O site pode receber reservas?", "Sim: por WhatsApp, por formulário ou com ligação ao sistema de reservas que já usas."),
         ("Vale a pena ter site se já estou no Instagram e no Google Maps?", "Sim. O site é o único canal que é teu, aparece nas pesquisas do Google e da IA e junta menu, reservas e contactos num só sítio."),
@@ -595,10 +608,10 @@ P.append(dict(
     caminho="/sites-para-alojamento-local", tipo="servico", migalha="Sites para alojamento local",
     servico="Criação de sites para alojamento local, guest houses e turismo rural",
     titulo="Sites para Alojamento Local e Guest Houses | Meta Designer",
-    descricao="Criação de sites para alojamento local, guest houses e turismo rural em Portugal: reservas diretas, galeria de impacto, português e inglês. Desde 300€.",
+    descricao="Criação de sites para alojamento local, guest houses e turismo rural em Portugal: reservas diretas, galeria de impacto, português e inglês. Diagnóstico grátis.",
     etiqueta="Turismo", h1_texto="Sites para alojamento local",
     h1="Sites para <em>alojamento local</em>",
-    resumo="Criamos sites para alojamento local, guest houses e turismo rural em Portugal: galeria de impacto, reservas diretas por WhatsApp ou motor de reservas, e versão em português e inglês. Desde 300€.",
+    resumo="Criamos sites para alojamento local, guest houses e turismo rural em Portugal: galeria de impacto, reservas diretas por WhatsApp ou motor de reservas, e versão em português e inglês.",
     corpo=sec("Mais <em>reservas diretas</em>",
               "<p>As plataformas de reservas trazem hóspedes, mas cobram comissão em cada estadia. Um site próprio dá-te um canal direto para quem já te conhece, para quem volta e para quem te encontra no Google.</p>"
               "<ul class=\"lista-check\">"
@@ -612,7 +625,7 @@ P.append(dict(
           + sec("Como <em>trabalhamos</em>", PROCESSO)
           + sec("O que vem <em>incluído</em>", INCLUIDO),
     faq=[
-        ("Quanto custa um site para alojamento local?", "Desde 300€. Sites com várias unidades, motor de reservas ou várias línguas têm outro valor; dizemos-te qual numa conversa grátis."),
+        ("Quanto custa um site para alojamento local?", "Depende do número de páginas e das funcionalidades: várias unidades, motor de reservas ou várias línguas pedem mais trabalho. Dizemos-te o valor exato numa conversa grátis de 15 minutos."),
         ("O site pode ligar ao meu motor de reservas?", "Sim, se o teu motor tiver widget ou página de reserva. Avaliamos contigo na conversa inicial."),
         ("Faz sentido ter site se já estou no Booking e no Airbnb?", "Sim: o site traz reservas diretas sem comissão, sobretudo de hóspedes que voltam ou que te encontram no Google."),
         ("O site pode ter versão em inglês?", "Sim, e para alojamento local recomendamos."),
@@ -659,20 +672,16 @@ P404 = dict(caminho="/404", tipo="404", migalha="Página não encontrada", titul
 
 
 def main():
-    import re
+    import moldura
+    (SITE / "pt").mkdir(exist_ok=True)
     for p in P:
-        destino = SITE / (p["caminho"].strip("/") + ".html")
+        destino = SITE / (moldura.caminho(p["caminho"], "pt").strip("/") + ".html")
         destino.write_text(pagina(p), encoding="utf-8")
-        print("ok", destino.name)
+        print("ok", destino.relative_to(SITE))
     for p in legais_pt():
-        destino = SITE / (p["caminho"].strip("/") + ".html")
+        destino = SITE / (moldura.caminho(p["caminho"], "pt").strip("/") + ".html")
         destino.write_text(pagina_simples(p), encoding="utf-8")
-        print("ok", destino.name)
-    # 404: sem canonical nem hreflang (não é indexada)
-    h = re.sub(r'<link rel="(canonical|alternate)"[^>]*>\n?', "", pagina_simples(P404))
-    (SITE / "404.html").write_text(h, encoding="utf-8")
-    print("ok 404.html")
-    escrever_sitemap()
+        print("ok", destino.relative_to(SITE))
 
 
 if __name__ == "__main__":

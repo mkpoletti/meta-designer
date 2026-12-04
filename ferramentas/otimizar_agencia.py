@@ -30,8 +30,8 @@ for f in js:
     depois += os.path.getsize(f)
 print(f'  CSS+JS: {antes // 1024} KB -> {depois // 1024} KB')
 
-paginas = ['br.html', 'pt.html', 'en.html'] + [f for v in ('br', 'pt', 'en') for f in glob.glob(f'{v}/*.html')
-                                               if re.search(r'/(sites|trafego-pago|automacoes|bater-a-meta|websites|paid-ads|automation|hit-the-target)\.html$', f.replace(os.sep, '/'))]
+# todas as páginas que usam o CSS/JS de /a/ (as 15 principais e as de cidade, setor, guias e legais)
+paginas = [f for f in glob.glob('*.html') + glob.glob('pt/*.html') + glob.glob('en/*.html') if '/a/' in open(f, encoding='utf-8').read()]
 for f in paginas:
     s = open(f, encoding='utf-8').read()
     s = re.sub(r'<script src="([^"]+)"(?![^>]*\bdefer)>', r'<script src="\1" defer>', s)
