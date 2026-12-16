@@ -339,7 +339,8 @@ ANTIGAS = {
            'pt/quanto-custa-um-site', 'pt/aparecer-no-chatgpt'],
     'br': ['criacao-de-sites-rio-de-janeiro', 'criacao-de-sites-sao-paulo', 'criacao-de-sites-belo-horizonte',
            'criacao-de-sites-barra-da-tijuca', 'criacao-de-sites-niteroi', 'sites-para-dentistas',
-           'sites-para-advogados', 'sites-para-clinicas-de-estetica'],
+           'sites-para-advogados', 'sites-para-clinicas-de-estetica', 'criacao-de-sites-curitiba',
+           'criacao-de-sites-porto-alegre', 'gestao-de-trafego-pago-rio-de-janeiro', 'automacao-whatsapp-para-clinicas'],
 }
 LEGAIS = [('privacidade', 'pt/privacidade', 'en/privacy'), ('termos', 'pt/termos', 'en/terms')]
 

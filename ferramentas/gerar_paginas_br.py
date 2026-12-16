@@ -20,9 +20,13 @@ PAGINAS_MENU_BR = [
     ("/br/criacao-de-sites-belo-horizonte", "Criação de sites em Belo Horizonte"),
     ("/br/criacao-de-sites-barra-da-tijuca", "Criação de sites na Barra da Tijuca"),
     ("/br/criacao-de-sites-niteroi", "Criação de sites em Niterói"),
+    ("/br/criacao-de-sites-curitiba", "Criação de sites em Curitiba"),
+    ("/br/criacao-de-sites-porto-alegre", "Criação de sites em Porto Alegre"),
     ("/br/sites-para-dentistas", "Sites para dentistas"),
     ("/br/sites-para-advogados", "Sites para advogados"),
     ("/br/sites-para-clinicas-de-estetica", "Sites para clínicas de estética"),
+    ("/br/gestao-de-trafego-pago-rio-de-janeiro", "Tráfego pago no Rio de Janeiro"),
+    ("/br/automacao-whatsapp-para-clinicas", "Automação de WhatsApp para clínicas"),
 ]
 
 PROCESSO = """
@@ -119,9 +123,9 @@ def projetos(destaque=()):
     return '<div class="projetos">' + "".join(out) + "</div>"
 
 
-def chamada(titulo, texto):
+def chamada(titulo, texto, whats=WHATS, rotulo="Pedir orçamento pelo WhatsApp"):
     import moldura
-    return moldura.chamada_final(titulo, texto, f'<a class="btn-wa" href="{WHATS}" target="_blank" rel="noopener">{pt.SVG_WA}Pedir orçamento pelo WhatsApp</a>',
+    return moldura.chamada_final(titulo, texto, f'<a class="btn-wa" href="{whats}" target="_blank" rel="noopener">{pt.SVG_WA}{rotulo}</a>',
                                  "Abre o WhatsApp direto, sem preencher nada.")
 
 
@@ -146,14 +150,16 @@ def pagina(p):
         grafo.append({"@type": "FAQPage", "@id": url + "#faq", "mainEntity": [
             {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in texto_faq]})
     if p["tipo"] == "servico":
-        grafo.append({"@type": "Service", "@id": url + "#servico", "name": p["servico"], "serviceType": "Criação de sites",
+        grafo.append({"@type": "Service", "@id": url + "#servico", "name": p["servico"], "serviceType": p.get("tipo_servico", "Criação de sites"),
                       "url": url, "provider": {"@id": EMPRESA_ID},
                       "areaServed": p.get("area", {"@type": "Country", "name": "Brasil"})})
     ld = json.dumps({"@context": "https://schema.org", "@graph": grafo}, ensure_ascii=False)
     if p["tipo"] == "legal":
         return pt.montar(BR, p, url, ld, "", "")
-    p = dict(p, cta="Pedir orçamento pelo WhatsApp")
-    return pt.montar(BR, p, url, ld, chamada(p["chamada_titulo"], p["chamada_texto"]), relacionados(p["caminho"]))
+    cta = p.get("cta", "Pedir orçamento pelo WhatsApp")
+    whats = p.get("whats", WHATS)
+    p = dict(p, cta=cta)
+    return pt.montar(dict(BR, whats=whats), p, url, ld, chamada(p["chamada_titulo"], p["chamada_texto"], whats, cta), relacionados(p["caminho"]))
 
 
 FAQ_BASE = [
@@ -164,7 +170,7 @@ FAQ_BASE = [
 
 
 def cidade(caminho, nome, prep, uf, intro, contexto, bairros, proj, sigla, extra, faq_extra, titulo=None, tipo_area="City",
-           descricao=None, unico=""):
+           descricao=None, unico="", sem_pagamento=False):
     return dict(
         caminho=caminho, tipo="servico", migalha=f"Criação de sites {prep} {nome}",
         servico=f"Criação de sites {prep} {nome}",
@@ -184,7 +190,7 @@ def cidade(caminho, nome, prep, uf, intro, contexto, bairros, proj, sigla, extra
             (f"Quanto custa um site {prep} {nome}?", "Depende do número de páginas e das funcionalidades. Numa conversa grátis pelo WhatsApp entendemos o que a sua empresa precisa e passamos o valor exato, sem compromisso."),
         ] + ([] if unico else [
             (f"O site vai aparecer no Google {prep} {nome}?", "O site sai pronto para competir: estrutura, velocidade, textos e dados estruturados otimizados, além da integração com o Google Maps. Ninguém pode garantir a primeira posição, mas o seu site entra na disputa com a base certa."),
-        ]) + list(faq_extra) + (FAQ_BASE[1:] if unico else FAQ_BASE),
+        ]) + list(faq_extra) + [f for f in (FAQ_BASE[1:] if unico else FAQ_BASE) if not (sem_pagamento and "pagamento" in f[0])],
         chamada_titulo=f"Sua empresa {prep} {nome}, <em>em destaque</em>.",
         chamada_texto="Conversa grátis pelo WhatsApp: dizemos o que você precisa, quanto custa e quando fica pronto.",
     )
@@ -380,6 +386,174 @@ P_BR = [
         chamada_texto="Conversa grátis pelo WhatsApp, sem compromisso.",
     ),
 ]
+
+# ─────────── Lote 16/12/2026: serviços (tráfego pago e automação) e cidades do Sul ───────────
+WHATS_TRAFEGO = "https://wa.me/5521966289500?text=" + "Ol%C3%A1!%20Vim%20pelo%20site%20e%20quero%20um%20diagn%C3%B3stico%20de%20tr%C3%A1fego%20pago%20para%20a%20minha%20empresa."
+WHATS_AUTOMACAO = "https://wa.me/5521966289500?text=" + "Ol%C3%A1!%20Vim%20pelo%20site%20e%20quero%20automatizar%20o%20atendimento%20da%20minha%20cl%C3%ADnica%20no%20WhatsApp."
+
+PASSOS_TRAFEGO = """
+<div class="passos">
+  <div class="passo"><b>01</b><h3>Pesquisar</h3><p>Antes de gastar o primeiro real, levantamos as buscas e os concorrentes da sua região e definimos o que vale anunciar.</p></div>
+  <div class="passo"><b>02</b><h3>Montar</h3><p>Contas, pixel e conversões configurados, anúncios escritos e desenhados, públicos e região definidos.</p></div>
+  <div class="passo"><b>03</b><h3>Otimizar</h3><p>Toda semana pausamos o que não traz contato, reforçamos o que traz e mandamos um resumo simples no seu WhatsApp.</p></div>
+</div>"""
+
+P_SERVICOS = [
+    dict(
+        caminho="/br/gestao-de-trafego-pago-rio-de-janeiro", tipo="servico", migalha="Tráfego pago no Rio de Janeiro",
+        servico="Gestão de tráfego pago no Rio de Janeiro (Google Ads e Meta Ads)", tipo_servico="Gestão de tráfego pago",
+        area={"@type": "City", "name": "Rio de Janeiro", "containedInPlace": {"@type": "State", "name": "Rio de Janeiro"}},
+        whats=WHATS_TRAFEGO, cta="Pedir diagnóstico pelo WhatsApp",
+        titulo="Gestão de Tráfego Pago no Rio de Janeiro | Meta Designer",
+        descricao="Gestão de tráfego pago no Rio de Janeiro: Google Ads e Meta Ads por bairro, com cada contato rastreado até o WhatsApp. Diagnóstico grátis.",
+        etiqueta="Tráfego pago · Rio de Janeiro", h1="Gestão de tráfego pago <em>no Rio de Janeiro</em>",
+        resumo="A Meta Designer faz a gestão de tráfego pago de empresas do Rio de Janeiro: campanhas no Google Ads e no Meta Ads (Instagram e Facebook) segmentadas por bairro, com cada contato rastreado até o WhatsApp. Somos um estúdio carioca, com atendimento 100% online e diagnóstico grátis de 15 minutos.",
+        corpo=sec("No Rio, anúncio bom é <em>anúncio por bairro</em>",
+                  "<p>O carioca procura o que está perto. Quem mora em Botafogo dificilmente atravessa a cidade até Campo Grande por uma consulta, e quem está na Barra procura na Barra. Uma campanha que mostra o mesmo anúncio para a cidade inteira gasta parte da verba com quem nunca vai virar cliente.</p>"
+                  "<p>Por isso cada campanha começa pelo mapa: onde a sua empresa está, até onde o seu cliente aceita ir e quais bairros valem mais para o seu serviço. A partir daí definimos o raio, os bairros e os horários em que o anúncio aparece.</p>"
+                  "<ul class=\"lista-check\">"
+                  "<li><strong>Zona Sul</strong> (Copacabana, Ipanema, Leblon, Botafogo, Flamengo): muita busca no celular, na rua. O anúncio leva direto para o WhatsApp ou para o mapa.</li>"
+                  "<li><strong>Centro</strong>: escritórios e serviços para outras empresas, com busca concentrada nos dias úteis e no horário comercial.</li>"
+                  "<li><strong>Barra da Tijuca e Zona Oeste</strong>: bairros grandes, em que o raio precisa ser bem definido para não pagar por cliques de quem está longe.</li>"
+                  "<li><strong>Zona Norte</strong> (Tijuca, Méier, Madureira): clientela fiel de bairro, que responde bem a anúncios com endereço e ponto de referência.</li>"
+                  "<li><strong>Niterói e Baixada</strong>: se você atende do outro lado da ponte ou na Baixada Fluminense, essas regiões entram como campanhas próprias, com texto próprio.</li>"
+                  "</ul>")
+              + sec("Google Ads e Meta Ads: <em>onde cada um entra</em>",
+                    "<h3>Google Ads, para quem já está procurando</h3>"
+                    "<p>Na pesquisa do Google e no Google Maps, o anúncio aparece para quem digita exatamente o que você vende, como “dentista em Copacabana” ou “advogado trabalhista no Centro do Rio”. É o público mais perto de fechar. Escolhemos as buscas que trazem cliente e negativamos as que só gastam, como pesquisas de emprego ou de curso.</p>"
+                    "<h3>Meta Ads, para quem ainda não sabe que precisa</h3>"
+                    "<p>No Instagram e no Facebook, o anúncio aparece no feed, nos stories e nos reels de quem mora ou circula na sua região. Funciona muito bem para estética, gastronomia, academias, imóveis e qualquer serviço que se vende pela imagem. O botão leva direto para uma conversa no seu WhatsApp.</p>"
+                    "<h3>Remarketing</h3>"
+                    "<p>Quem visitou o seu site ou interagiu com o seu perfil e não chamou volta a ver a sua marca nos dias seguintes. É uma das formas mais baratas de recuperar um contato que já demonstrou interesse.</p>")
+              + sec("Como <em>gerimos</em> a sua conta", PASSOS_TRAFEGO
+                    + "<p>Nada de subir o anúncio e esquecer. Testamos textos, artes e vídeos curtos em versões diferentes e fica no ar o que traz contato. Cada contato é marcado da origem até o WhatsApp, com o Google Analytics, o pixel da Meta e as conversões configuradas, para você saber de onde vem cada cliente.</p>")
+              + sec("O que está <em>incluído</em>",
+                    "<ul class=\"lista-check\">"
+                    "<li><strong>Configuração</strong> das contas, do pixel e das conversões.</li>"
+                    "<li><strong>Pesquisa</strong> de palavras-chave e de concorrentes na sua região.</li>"
+                    "<li><strong>Criação dos anúncios</strong>: textos, artes e vídeos curtos.</li>"
+                    "<li><strong>Públicos, bairros e remarketing</strong> definidos para o seu serviço.</li>"
+                    "<li><strong>Rastreamento</strong> de cada contato até o WhatsApp.</li>"
+                    "<li><strong>Otimização semanal</strong> das campanhas.</li>"
+                    "<li><strong>Relatório simples</strong> toda semana no WhatsApp: o que aconteceu, quanto custou cada contato e o próximo passo.</li>"
+                    "<li><strong>Atendimento direto</strong> com quem gere a sua conta.</li>"
+                    "</ul>")
+              + sec("Para quem <em>faz sentido</em>",
+                    "<p>Atendemos empresas de serviço e comércio local do Rio que querem mais contatos no WhatsApp: clínicas odontológicas e de estética, consultórios, escritórios de advocacia e contabilidade, imobiliárias e corretores, restaurantes e delivery, academias, escolas e prestadores de serviço que atendem em casa.</p>"
+                    "<p>Em saúde e em advocacia, os anúncios seguem as regras de publicidade de cada conselho: sem promessa de resultado e, na advocacia, com conteúdo informativo, como pede o Provimento 205/2021 da OAB.</p>"
+                    "<h3>Anúncio bom precisa de destino bom</h3>"
+                    "<p>O custo de cada contato costuma cair quando o anúncio leva para uma página rápida e clara. Se você ainda não tem site, veja a <a href=\"/br/criacao-de-sites-rio-de-janeiro\">criação de sites no Rio de Janeiro</a>. E, para nenhum contato pago ficar sem resposta à noite ou no fim de semana, o anúncio combina com o <a href=\"/automacoes\">atendimento automático no WhatsApp</a>. Site, anúncios e automação juntos formam o <a href=\"/bater-a-meta\">Plano Bater a Meta</a>.</p>"),
+        faq=[
+            ("Vocês gerem campanhas para empresas de qualquer bairro do Rio?", "Sim. Atendemos empresas da Zona Sul, do Centro, da Zona Norte, da Barra e da Zona Oeste, e também de Niterói e da Baixada. O atendimento é online, por WhatsApp e videochamada, e a campanha é segmentada para os bairros onde estão os seus clientes."),
+            ("Dá para anunciar só para um bairro ou para um raio em volta da empresa?", "Dá. No Google Ads e no Meta Ads é possível escolher bairros, cidades ou um raio em quilômetros a partir do seu endereço. Definimos isso no diagnóstico, de acordo com até onde o seu cliente costuma se deslocar."),
+            ("Quanto preciso investir em anúncios?", "O valor dos anúncios é pago direto ao Google e à Meta, e você define o limite. No diagnóstico indicamos um ponto de partida para o seu segmento e para a sua região, e o valor da gestão é passado à parte, sem compromisso."),
+            ("Em quanto tempo chegam os primeiros contatos?", "Normalmente nos primeiros dias de campanha. Os resultados melhoram nas semanas seguintes, à medida que otimizamos com os dados reais da sua conta."),
+            ("Preciso ter site para anunciar?", "Não necessariamente: campanhas de mensagem levam direto ao WhatsApp. Mas um site rápido costuma baixar o custo por contato, e também fazemos sites."),
+        ],
+        chamada_titulo="Mais clientes do seu bairro <em>chegando pelo WhatsApp</em>.",
+        chamada_texto="Diagnóstico grátis de 15 minutos: olhamos a sua região, os seus concorrentes e por onde começar.",
+    ),
+    dict(
+        caminho="/br/automacao-whatsapp-para-clinicas", tipo="servico", migalha="Automação de WhatsApp para clínicas",
+        servico="Automação de atendimento no WhatsApp para clínicas", tipo_servico="Automação de atendimento no WhatsApp",
+        whats=WHATS_AUTOMACAO, cta="Quero automatizar a minha clínica",
+        titulo="Automação de WhatsApp para Clínicas | Meta Designer",
+        descricao="Atendimento automático no WhatsApp para clínicas: responde na hora, agenda consultas, confirma presença e passa para a recepção quando precisa.",
+        etiqueta="Automação · Clínicas", h1="Automação de WhatsApp <em>para clínicas</em>",
+        resumo="A Meta Designer monta o atendimento automático no WhatsApp de clínicas odontológicas, médicas, de estética, de fisioterapia e de psicologia: responde o paciente na hora, inclusive à noite, agenda a consulta, confirma a presença na véspera e passa a conversa para a recepção sempre que precisa de uma pessoa.",
+        corpo=sec("O que acontece hoje no <em>WhatsApp da sua clínica</em>",
+                  "<p>Na maioria das clínicas, o WhatsApp é a porta de entrada dos pacientes, e é também onde mais se perde. A recepção atende o telefone, o balcão e o WhatsApp ao mesmo tempo. As mensagens chegam fora do horário e só são vistas no dia seguinte. As mesmas perguntas se repetem o dia inteiro: endereço, convênios, horários, se tem vaga ainda nesta semana.</p>"
+                  "<p>Enquanto isso, o paciente que mandou mensagem às 22h já procurou outra clínica, e quem marcou e esqueceu deixa um horário vazio na agenda. O atendimento automático resolve essa parte repetitiva e deixa a recepção livre para quem está na frente dela.</p>")
+              + sec("O que o atendimento automático <em>faz pela clínica</em>",
+                    "<ul class=\"lista-check\">"
+                    "<li><strong>Responde na hora, 24 horas</strong>: de madrugada, no sábado e no feriado, com as informações e o jeito de falar da sua clínica.</li>"
+                    "<li><strong>Tira as dúvidas repetidas</strong>: endereço, estacionamento, convênios aceitos, especialidades, documentos para a primeira consulta.</li>"
+                    "<li><strong>Agenda sozinho</strong>: o paciente escolhe o horário na conversa e ele já entra na agenda da clínica.</li>"
+                    "<li><strong>Confirma a consulta na véspera</strong>: o paciente confirma ou remarca com um toque, e a recepção vê na hora quem não vem.</li>"
+                    "<li><strong>Organiza os contatos</strong>: separa primeira consulta, retorno e orçamento, e cada paciente entra no CRM ou na planilha da clínica.</li>"
+                    "<li><strong>Volta a falar com quem sumiu</strong>: o paciente que pediu orçamento e não respondeu recebe uma mensagem no dia certo.</li>"
+                    "<li><strong>Pede a avaliação no Google</strong> depois do atendimento, no momento em que o paciente está satisfeito.</li>"
+                    "<li><strong>Passa para a recepção</strong> quando o paciente pede ou o assunto é delicado, com o histórico completo da conversa.</li>"
+                    "</ul>")
+              + sec("Um fluxo pensado <em>para a rotina da clínica</em>",
+                    "<div class=\"passos\">"
+                    "<div class=\"passo\"><b>01</b><h3>Primeira mensagem</h3><p>O paciente chega pelo Google, pelo Instagram ou por indicação e é respondido em segundos, com saudação e opções claras.</p></div>"
+                    "<div class=\"passo\"><b>02</b><h3>Triagem e agenda</h3><p>O atendimento entende se é primeira consulta, retorno ou orçamento, qual a especialidade e o convênio, e oferece os horários livres.</p></div>"
+                    "<div class=\"passo\"><b>03</b><h3>Lembrete e pós-consulta</h3><p>Na véspera, a confirmação. Depois da consulta, as orientações gerais que a clínica definir e o pedido de avaliação.</p></div>"
+                    "</div>"
+                    "<p>Cada clínica escolhe as etapas que fazem sentido. Uma clínica odontológica pode querer separar avaliação de implante e manutenção de aparelho; uma clínica de estética, a avaliação de cada procedimento; um consultório de psicologia, só o agendamento e o lembrete, com o máximo de discrição.</p>")
+              + sec("Os cuidados que <em>uma clínica exige</em>",
+                    "<h3>O atendimento automático não faz diagnóstico</h3>"
+                    "<p>As respostas ficam no campo administrativo: horários, endereço, convênios, preparo para a consulta que a própria clínica escreveu. Dúvidas clínicas, queixas e urgências vão para a equipe, com aviso na hora. Você aprova todas as respostas antes de irem ao ar.</p>"
+                    "<h3>LGPD e dados de saúde</h3>"
+                    "<p>Dados de saúde são dados sensíveis pela LGPD. Por isso o fluxo pede só o necessário para agendar, informa o aviso de privacidade e restringe o acesso às conversas à equipe da clínica.</p>"
+                    "<h3>Regras do conselho</h3>"
+                    "<p>As mensagens seguem a mesma lógica da publicidade em saúde: sem promessa de resultado e sem antes e depois. A revisão final do conteúdo é sempre da clínica.</p>")
+              + sec("Funciona com o que <em>a clínica já usa</em>",
+                    "<p>Na maioria dos casos, a automação funciona no número de WhatsApp que a clínica já tem, sem perder o histórico. Ligamos com as ferramentas mais usadas de agenda, CRM e planilhas; se a clínica ainda não usa nenhuma, indicamos e configuramos.</p>"
+                    "<p>O que está incluído: mapeamento do atendimento e das perguntas mais comuns, respostas escritas com o jeito de falar da clínica, fluxos de agendamento, confirmação e follow-up, ligação com a agenda, testes completos antes de ir ao ar e ajustes contínuos com quem montou. Na página de <a href=\"/automacoes\">automação de atendimento</a> você pode testar a nossa demonstração no WhatsApp.</p>"
+                    "<h3>Mais pacientes chegando, todos atendidos</h3>"
+                    "<p>A automação rende ainda mais quando o paciente chega por um bom site e por anúncios. Veja os <a href=\"/br/sites-para-dentistas\">sites para dentistas</a>, os <a href=\"/br/sites-para-clinicas-de-estetica\">sites para clínicas de estética</a> e a <a href=\"/br/gestao-de-trafego-pago-rio-de-janeiro\">gestão de tráfego pago</a>.</p>"),
+        faq=[
+            ("O atendimento automático responde dúvidas clínicas dos pacientes?", "Não. Ele responde a parte administrativa (horários, endereço, convênios, preparo que a clínica definiu) e passa para a equipe qualquer dúvida clínica, queixa ou urgência, com aviso na hora e o histórico da conversa."),
+            ("Funciona no número de WhatsApp que a clínica já usa?", "Na maioria dos casos, sim. No diagnóstico vemos a melhor forma de ligar o número atual sem perder o histórico das conversas."),
+            ("Dá para ligar com o sistema de agenda da clínica?", "Ligamos com as ferramentas mais usadas de agenda, CRM e planilhas. Se o sistema da clínica não permitir ligação direta, montamos a melhor alternativa e explicamos as opções no diagnóstico."),
+            ("Como fica a LGPD com os dados dos pacientes?", "O fluxo pede só os dados necessários para agendar, informa o aviso de privacidade e restringe o acesso às conversas à equipe da clínica. Dados de saúde são tratados como dados sensíveis."),
+            ("E se o paciente quiser falar com a recepção?", "A conversa passa para a equipe na hora, com todo o histórico, e a recepção recebe um aviso. O paciente nunca fica preso no atendimento automático."),
+        ],
+        chamada_titulo="A agenda da clínica cheia, <em>sem a recepção sobrecarregada</em>.",
+        chamada_texto="Diagnóstico grátis de 15 minutos pelo WhatsApp: entendemos o atendimento da sua clínica e mostramos o que dá para automatizar.",
+    ),
+    cidade("/br/criacao-de-sites-curitiba", "Curitiba", "em", "Paraná",
+           "A Meta Designer cria sites profissionais para empresas de Curitiba e da região metropolitana: design exclusivo com animações, rápido no celular e preparado para aparecer no Google e nas respostas do ChatGPT. Atendimento 100% online, com orçamento sem compromisso pelo WhatsApp.",
+           "<p>Curitiba tem um consumidor conhecido por pesquisar bastante antes de decidir. Compara preços, lê avaliações, olha o site e só depois chama. Uma empresa que aparece com um site lento, desatualizado ou sem informações claras perde esse cliente na fase de comparação, antes mesmo da primeira conversa.</p>"
+           "<p>Por isso os sites que fazemos para empresas curitibanas apostam em clareza: o que você faz, para quem, onde atende, quanto tempo leva e como falar com você. Tudo isso visível no celular, sem o cliente precisar procurar.</p>",
+           "Batel, Água Verde, Bigorrilho, Centro Cívico, Ecoville, Portão ou São José dos Pinhais", ["bica", "legatus", "terraco", "serena"],
+           "PR",
+           "<p>Em Curitiba atendemos empresas da capital e da região metropolitana, como São José dos Pinhais, Pinhais, Colombo e Araucária, sempre online.</p>" + SETORES
+           + formato("Muitas empresas de Curitiba têm um serviço principal e resolvem bem com um site de uma página. Clínicas, escritórios e empresas com mais de uma especialidade ou unidade ganham com um site institucional, com uma página para cada serviço, porque cada uma responde a uma busca diferente."),
+           [("A Meta Designer é uma agência de Curitiba?", "Não. É um estúdio do Rio de Janeiro que atende empresas de Curitiba 100% online, por WhatsApp e videochamada. O processo é o mesmo de um atendimento local, sem deslocamento."),
+            ("Vocês atendem São José dos Pinhais, Pinhais e Colombo?", "Sim. Atendemos toda a região metropolitana de Curitiba e qualquer cidade do Paraná, da mesma forma, pelo WhatsApp e por videochamada."),
+            ("Minha empresa fica no Batel, mas atende a cidade toda. Como o site mostra isso?", "O site cita o endereço com ponto de referência e também as regiões que você atende, e fica ligado ao seu Perfil da Empresa no Google com as mesmas informações. Assim o Google entende onde você está e até onde vai.")],
+           descricao="Criação de sites em Curitiba e região: design exclusivo, rápido no celular e pronto para o Google e o ChatGPT. Orçamento grátis pelo WhatsApp.",
+           sem_pagamento=True,
+           unico=sec("Curitiba se pesquisa <em>por bairro e por região</em>",
+                     "<p>Curitiba é uma cidade organizada em bairros bem definidos, e o morador costuma procurar serviço perto de casa ou do trabalho. O site precisa dizer com clareza em qual região você está.</p>"
+                     "<ul class=\"lista-check\">"
+                     "<li><strong>Batel, Bigorrilho e Água Verde</strong>: muitos consultórios, clínicas, escritórios e estúdios, com um cliente exigente, que compara antes de escolher. Visual cuidado e prova do trabalho fazem diferença.</li>"
+                     "<li><strong>Centro e Centro Cívico</strong>: escritórios de advocacia e contabilidade e empresas que atendem órgãos públicos e outras empresas. O site precisa passar seriedade e explicar bem cada serviço.</li>"
+                     "<li><strong>Ecoville e Campo Comprido</strong>: condomínios e empreendimentos novos, com procura por imóveis, academias, escolas e serviços de bairro.</li>"
+                     "<li><strong>Portão, Boqueirão e CIC</strong>: comércio, indústria e prestadores de serviço, com cliente que valoriza endereço claro, horário e contato rápido.</li>"
+                     "</ul>"
+                     "<h3>Região metropolitana</h3>"
+                     "<p>Se você atende também São José dos Pinhais, Pinhais, Colombo ou Araucária, vale dizer isso no site com todas as letras. São buscas diferentes da capital, e uma seção ou página para cada cidade ajuda o Google a entender a sua área de atendimento.</p>")),
+    cidade("/br/criacao-de-sites-porto-alegre", "Porto Alegre", "em", "Rio Grande do Sul",
+           "A Meta Designer cria sites profissionais para empresas de Porto Alegre e da Região Metropolitana: design exclusivo com animações, rápido no celular e preparado para aparecer no Google e no ChatGPT. Atendimento 100% online, com orçamento sem compromisso pelo WhatsApp.",
+           "<p>Porto Alegre tem um mercado de serviços tradicional, em que boa parte dos clientes chega por indicação. Só que, hoje, mesmo quem recebe uma indicação pesquisa o nome da empresa no Google antes de chamar. Se não encontra um site, ou encontra um site antigo, a indicação perde força.</p>"
+           "<p>Um site claro, rápido e atualizado confirma a boa impressão de quem indicou e ainda traz clientes novos, que procuram pelo serviço e pelo bairro. É para esses dois caminhos que desenhamos cada página.</p>",
+           "Moinhos de Vento, Bela Vista, Petrópolis, Menino Deus, Cidade Baixa, Zona Sul ou Canoas", ["oralplus", "legatus", "nevogilde", "amplify"],
+           "RS",
+           "<p>Em Porto Alegre atendemos empresas da capital e da Região Metropolitana, como Canoas, Novo Hamburgo, São Leopoldo, Gravataí e Viamão, sempre online.</p>" + SETORES
+           + formato("Para um consultório ou um escritório com um serviço principal, um site de uma página bem feito costuma bastar. Empresas com várias especialidades, unidades na capital e na Região Metropolitana ou um catálogo de serviços ganham com um site institucional, com páginas separadas."),
+           [("A Meta Designer é uma empresa de Porto Alegre?", "Não. É um estúdio do Rio de Janeiro que atende empresas de Porto Alegre 100% online, por WhatsApp e videochamada, com o mesmo cuidado de um atendimento local."),
+            ("Vocês atendem Canoas, Novo Hamburgo e o resto da Região Metropolitana?", "Sim. Atendemos Canoas, Novo Hamburgo, São Leopoldo, Gravataí, Cachoeirinha, Viamão e qualquer cidade do Rio Grande do Sul, pelo WhatsApp e por videochamada."),
+            ("Meus clientes chegam por indicação. Preciso mesmo de site?", "Sim. Quem recebe uma indicação quase sempre pesquisa a empresa antes de chamar. O site confirma a confiança, mostra o seu trabalho e facilita o contato, além de trazer clientes que ainda não conhecem você.")],
+           descricao="Criação de sites em Porto Alegre e na Região Metropolitana: design exclusivo, rápido no celular e pronto para o Google. Orçamento grátis no WhatsApp.",
+           sem_pagamento=True,
+           unico=sec("Cada região de Porto Alegre <em>procura de um jeito</em>",
+                     "<p>O porto-alegrense pesquisa pelo nome do bairro, e muitas vezes pela região da cidade. O site precisa deixar claro onde você atende, e não só “Porto Alegre”.</p>"
+                     "<ul class=\"lista-check\">"
+                     "<li><strong>Moinhos de Vento, Bela Vista e Petrópolis</strong>: clínicas, consultórios, estúdios e serviços premium, com cliente que valoriza visual cuidado e atendimento personalizado.</li>"
+                     "<li><strong>Centro Histórico</strong>: escritórios de advocacia, contabilidade e serviços para quem trabalha na região. Seriedade e clareza em cada serviço.</li>"
+                     "<li><strong>Cidade Baixa, Menino Deus e Bom Fim</strong>: gastronomia, bares, academias e comércio de bairro, com muita busca feita no celular e na hora.</li>"
+                     "<li><strong>Zona Sul</strong> (Tristeza, Ipanema, Cavalhada): serviços de bairro e prestadores que atendem em casa, em que vale listar as regiões atendidas.</li>"
+                     "<li><strong>4º Distrito</strong> (Floresta, São Geraldo): estúdios criativos, empresas de tecnologia e negócios novos, que precisam de um site à altura da proposta.</li>"
+                     "</ul>"
+                     "<h3>Capital e Região Metropolitana</h3>"
+                     "<p>Quem atende Porto Alegre e também Canoas, Novo Hamburgo ou Gravataí ganha ao dizer isso no site, com uma seção ou uma página para cada cidade. São buscas diferentes, e o Google precisa entender até onde vai a sua área de atendimento.</p>")),
+]
+P_BR += P_SERVICOS
+
 
 PRIVACIDADE = """
 <h1>Política de Privacidade</h1>
